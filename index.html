@@ -12,6 +12,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -71,6 +73,12 @@
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span id="save-badge-text">Sauvegardé automatiquement</span>
           </span>
+          <button onclick="manualCloudSync()" class="text-xs bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3 py-1 rounded-full font-semibold cursor-pointer transition">
+            ↻ Synchro Cloud
+          </button>
+          <button onclick="openSupabaseModal()" class="text-xs bg-hma-slate hover:bg-sky-700 text-white border border-white/20 px-3 py-1 rounded-full font-semibold cursor-pointer transition">
+            ⚙ Config Supabase
+          </button>
         </div>
       </div>
 
@@ -90,9 +98,7 @@
   <!-- CONTENU PRINCIPAL -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-    <!-- ========================================================= -->
-    <!-- 1. TABLEAU DE BORD & SYNTHÈSE                             -->
-    <!-- ========================================================= -->
+    <!-- 1. TABLEAU DE BORD & SYNTHÈSE -->
     <section id="tab-dashboard" class="tab-content space-y-6">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="dash-kpis"></div>
 
@@ -118,7 +124,6 @@
         </div>
       </div>
 
-      <!-- Tableau de synthèse imprimable des 20 fournisseurs -->
       <div class="print-container bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -149,11 +154,8 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- 2. KITS CHIRURGICAUX (MESERMA)                            -->
-    <!-- ========================================================= -->
+    <!-- 2. KITS CHIRURGICAUX (MESERMA) -->
     <section id="tab-kits" class="tab-content hidden space-y-5">
-      <!-- Paramètres modifiables -->
       <div class="no-print bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
           <div>
@@ -196,7 +198,6 @@
         </div>
       </div>
 
-      <!-- Tableau de saisie & calcul -->
       <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
@@ -234,7 +235,6 @@
         </div>
       </div>
 
-      <!-- Zone de prévisualisation & impression du bon MESERMA -->
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
         <div class="no-print flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div class="flex items-center gap-3">
@@ -250,9 +250,7 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- 3. BONS FOURNISSEURS (20 FOURNISSEURS)                    -->
-    <!-- ========================================================= -->
+    <!-- 3. BONS FOURNISSEURS (20 FOURNISSEURS) -->
     <section id="tab-suppliers" class="tab-content hidden space-y-5">
       <div class="no-print bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-col md:flex-row md:items-end gap-3">
@@ -316,13 +314,10 @@
         </div>
       </div>
 
-      <!-- Zone d'impression A4 propre du bon fournisseur -->
       <div id="sup-print-area" class="print-container bg-white max-w-4xl mx-auto p-8 sm:p-10 rounded-2xl shadow-md border border-slate-200"></div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- 4. RECHERCHE PRODUITS (« QUI LIVRE ? »)                   -->
-    <!-- ========================================================= -->
+    <!-- 4. RECHERCHE PRODUITS -->
     <section id="tab-search" class="tab-content hidden space-y-5">
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
@@ -349,9 +344,7 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- 5. COMPARATEUR DE PRIX                                    -->
-    <!-- ========================================================= -->
+    <!-- 5. COMPARATEUR DE PRIX -->
     <section id="tab-compare" class="tab-content hidden space-y-5">
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
@@ -380,9 +373,7 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- 6. BASE DE PRIX & FOURNISSEURS                            -->
-    <!-- ========================================================= -->
+    <!-- 6. BASE DE PRIX & FOURNISSEURS -->
     <section id="tab-prices" class="tab-content hidden space-y-5">
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
@@ -410,13 +401,11 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- 7. HISTORIQUE & SAUVEGARDES                               -->
-    <!-- ========================================================= -->
+    <!-- 7. HISTORIQUE & SAUVEGARDES -->
     <section id="tab-history" class="tab-content hidden space-y-6">
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
         <h2 class="text-base font-bold text-hma-navy mb-1">Sauvegardes & Exports de données</h2>
-        <p class="text-xs text-slate-500 mb-4">Toutes vos données sont sauvegardées automatiquement dans ce navigateur (localStorage).</p>
+        <p class="text-xs text-slate-500 mb-4">Cache local automatique (localStorage) + synchronisation Supabase Cloud.</p>
         <div class="flex flex-wrap gap-3">
           <button onclick="exportJSON()" class="bg-hma-navy hover:bg-hma-slate text-white text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer">Exporter JSON complet</button>
           <label class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer">
@@ -474,6 +463,14 @@
 
   <script>
     const STORAGE_KEY = 'pharmacie_hma_integree_v1';
+    const SB_CONFIG_KEY = 'pharmacie_hma_supabase_cfg_v1';
+
+    // Optionnel : pré-remplir ici, sinon renseigner via le bouton "⚙ Config Supabase"
+    const DEFAULT_SB_CONFIG = {
+      url: '',
+      anonKey: '',
+      stateId: 'default'
+    };
 
     const DEFAULT_STATE = {
       kitSettings: { supplier: 'MESERMA', date: '2026-12-14', bonNum: 'ND', ns: 0.5, dl: 0.5, ic: 1 },
@@ -518,7 +515,7 @@
             { produit: 'FIL RESORBABLE N°2/0 BOUT ROND B/12', quantite: 4 }, { produit: 'FIL RESORBABLE N°2 BOUT ROND B/12', quantite: 3 },
             { produit: 'CHARLOTTES p/100', quantite: 2 }, { produit: 'FIL NYLON N 0 P/12', quantite: 3 },
             { produit: 'FIL NYLON N°3/0 B/12', quantite: 4 }, { produit: 'FIL RESORBABLE N°0 BOUT ROND B/12', quantite: 3 },
-            { produit: 'LAME BISTOURI N 23 p/100', quantite: 3 }, { produit: 'FIL RESORBABLE N°3/0 BOUT ROND B/12', quantite: 3 },
+            { produit: 'LAME BISTOURI N 23 p/100', quantite: 3 }, { produit: 'FIL RESORBABLE N°3/0 B/12', quantite: 3 },
             { produit: 'EPICRANIEN P/100', quantite: 1 }, { produit: 'COTON CHIR LOHM PLIE LPPR/1KG', quantite: 20 }
           ]
         },
@@ -711,15 +708,55 @@
       history: []
     };
 
+    let sbConfig = loadSupabaseConfig();
+    let sbClient = buildSupabaseClient(sbConfig);
     let state = loadState();
     let dashChartInstance = null;
+    let cloudSyncTimer = null;
+    let isSyncingCloud = false;
+
+    function loadSupabaseConfig() {
+      try {
+        const raw = localStorage.getItem(SB_CONFIG_KEY);
+        if (raw) return { ...DEFAULT_SB_CONFIG, ...JSON.parse(raw) };
+      } catch (e) { console.error(e); }
+      return { ...DEFAULT_SB_CONFIG };
+    }
+
+    function buildSupabaseClient(cfg) {
+      if (cfg && cfg.url && cfg.anonKey && window.supabase) {
+        try {
+          return window.supabase.createClient(cfg.url.trim(), cfg.anonKey.trim());
+        } catch (e) {
+          console.error('Erreur initialisation Supabase:', e);
+        }
+      }
+      return null;
+    }
+
+    function setSaveBadge(text, mode = 'ok') {
+      const badge = document.getElementById('save-badge');
+      const label = document.getElementById('save-badge-text');
+      if (label) label.textContent = text;
+      if (!badge) return;
+      const cls = mode === 'sync'
+        ? 'bg-sky-500/20 text-sky-200 border-sky-400/30'
+        : mode === 'warn'
+        ? 'bg-amber-500/20 text-amber-200 border-amber-400/30'
+        : 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30';
+      badge.className = `inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border ${cls}`;
+    }
+
+    function isValidState(parsed) {
+      return Boolean(parsed && Array.isArray(parsed.kits) && Array.isArray(parsed.suppliers));
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.kits && parsed.suppliers) return parsed;
+          if (isValidState(parsed)) return parsed;
         }
       } catch (e) { console.error(e); }
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -729,9 +766,132 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         const d = new Date();
-        const el = document.getElementById('save-badge-text');
-        if (el) el.textContent = `Sauvegardé à ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        setSaveBadge(`Local ${hh}:${mm}`, 'ok');
       } catch (e) { console.error(e); }
+      scheduleCloudSave();
+    }
+
+    function scheduleCloudSave() {
+      if (!sbClient) return;
+      setSaveBadge('Synchro en attente…', 'sync');
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => pushStateToSupabase(false), 800);
+    }
+
+    async function pushStateToSupabase(notify = false) {
+      if (!sbClient) {
+        if (notify) showToast('Configurez Supabase d’abord.');
+        return;
+      }
+      if (isSyncingCloud) return;
+      isSyncingCloud = true;
+      setSaveBadge('Synchro Supabase…', 'sync');
+      try {
+        const { error } = await sbClient
+          .from('hma_app_state')
+          .upsert(
+            {
+              id: sbConfig.stateId || 'default',
+              data: state,
+              updated_at: new Date().toISOString()
+            },
+            { onConflict: 'id' }
+          );
+        if (error) throw error;
+        const d = new Date();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        setSaveBadge(`Supabase OK ${hh}:${mm}`, 'ok');
+        if (notify) showToast('Données synchronisées sur Supabase.');
+      } catch (err) {
+        console.error('Supabase upsert error:', err);
+        setSaveBadge('Hors ligne (local)', 'warn');
+        if (notify) showToast('Échec de synchronisation Supabase.');
+      } finally {
+        isSyncingCloud = false;
+      }
+    }
+
+    async function pullStateFromSupabase(notify = false) {
+      if (!sbClient) return;
+      setSaveBadge('Lecture Supabase…', 'sync');
+      try {
+        const { data, error } = await sbClient
+          .from('hma_app_state')
+          .select('data, updated_at')
+          .eq('id', sbConfig.stateId || 'default')
+          .maybeSingle();
+        if (error) throw error;
+
+        if (data && isValidState(data.data)) {
+          state = data.data;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          setSaveBadge('Synchronisé Supabase', 'ok');
+          const activeBtn = document.querySelector('.tab-btn.bg-hma-bg');
+          switchTab(activeBtn ? activeBtn.dataset.tab : 'dashboard');
+          if (notify) showToast('Données chargées depuis Supabase.');
+        } else {
+          await pushStateToSupabase(notify);
+        }
+      } catch (err) {
+        console.error('Supabase select error:', err);
+        setSaveBadge('Mode local (Supabase indisponible)', 'warn');
+        if (notify) showToast('Impossible de lire Supabase.');
+      }
+    }
+
+    async function manualCloudSync() {
+      if (!sbClient) return openSupabaseModal();
+      await pushStateToSupabase(true);
+    }
+
+    function openSupabaseModal() {
+      openModal(
+        'Configuration Supabase',
+        `
+          <div class="space-y-3 text-xs">
+            <p class="text-slate-600">Table SQL requise : <code class="bg-slate-100 px-1.5 py-0.5 rounded">public.hma_app_state(id, data, updated_at)</code>.</p>
+            <div>
+              <label class="block font-semibold mb-1">Project URL</label>
+              <input id="sb-url" value="${(sbConfig.url || '').replace(/"/g, '&quot;')}" placeholder="https://xxxx.supabase.co" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Anon Public Key</label>
+              <input id="sb-key" value="${(sbConfig.anonKey || '').replace(/"/g, '&quot;')}" placeholder="eyJhbGciOi..." class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Identifiant d'espace (id)</label>
+              <input id="sb-id" value="${(sbConfig.stateId || 'default').replace(/"/g, '&quot;')}" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+          </div>
+        `,
+        `
+          <button onclick="closeModal()" class="px-3 py-1.5 text-xs rounded-lg border bg-white cursor-pointer">Annuler</button>
+          <button onclick="saveSupabaseModal(false)" class="px-3 py-1.5 text-xs rounded-lg bg-slate-700 text-white font-semibold cursor-pointer">Enregistrer & Pousser</button>
+          <button onclick="saveSupabaseModal(true)" class="px-3 py-1.5 text-xs rounded-lg bg-hma-navy text-white font-semibold cursor-pointer">Enregistrer & Charger Cloud</button>
+        `
+      );
+    }
+
+    async function saveSupabaseModal(pullFirst) {
+      sbConfig = {
+        url: document.getElementById('sb-url').value.trim(),
+        anonKey: document.getElementById('sb-key').value.trim(),
+        stateId: document.getElementById('sb-id').value.trim() || 'default'
+      };
+      localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(sbConfig));
+      sbClient = buildSupabaseClient(sbConfig);
+      closeModal();
+
+      if (!sbClient) {
+        setSaveBadge('Mode local uniquement', 'warn');
+        showToast('Configuration Supabase effacée.');
+        return;
+      }
+      if (pullFirst) await pullStateFromSupabase(true);
+      else await pushStateToSupabase(true);
     }
 
     function norm(s) { return (s || '').toString().trim().toLowerCase().replace(/\s+/g, ' '); }
@@ -784,7 +944,6 @@
     }
     function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
 
-    /* NAVIGATION */
     function switchTab(id) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       const target = document.getElementById('tab-' + id);
@@ -807,7 +966,6 @@
       if (id === 'history') renderHistory();
     }
 
-    /* CALCULS KITS */
     function computeKit(k) {
       const s = state.kitSettings;
       const nmax = (Number(s.ns) || 0) + (Number(s.dl) || 0) + (Number(s.ic) || 0);
@@ -826,7 +984,6 @@
       return { ...k, cmm, target, sugg, calc, qty, price, amount, alerts };
     }
 
-    /* CALCULS FOURNISSEURS */
     function getSupPrice(sup, prod) {
       const key = norm(prod);
       const item = (sup.catalog || []).find(c => norm(c.produit) === key);
@@ -868,7 +1025,6 @@
       return { lines: (sup.lines || []).length, units, amount, missingQty, missingPrice, betterElsewhere, dupes };
     }
 
-    /* 1. TABLEAU DE BORD & SYNTHÈSE */
     function renderDashboard() {
       const kits = state.kits.map(computeKit);
       const kitUnits = kits.filter(k => k.print).reduce((a, k) => a + k.qty, 0);
@@ -944,7 +1100,6 @@
         }).join('');
     }
 
-    /* 2. KITS CHIRURGICAUX (MESERMA) */
     function renderKits() {
       const s = state.kitSettings;
       document.getElementById('kit-supplier').value = s.supplier;
@@ -1077,7 +1232,6 @@
       saveState(); showToast('Bon MESERMA archivé !'); switchTab('history');
     }
 
-    /* 3. BONS FOURNISSEURS */
     function getActiveSup() { return state.suppliers.find(s => s.id === state.activeSupplierId) || state.suppliers[0]; }
     function selectSupplier(id) { state.activeSupplierId = id; saveState(); renderSuppliers(); }
     function openSupplierFromAnywhere(id) { state.activeSupplierId = id; saveState(); switchTab('suppliers'); }
@@ -1213,7 +1367,6 @@
       saveState(); showToast(`Bon ${sup.nom} archivé !`); switchTab('history');
     }
 
-    /* 4. RECHERCHE PRODUITS */
     function renderSearch() {
       const q = (document.getElementById('global-search-input')?.value || '').toLowerCase().trim();
       const rows = [];
@@ -1242,7 +1395,6 @@
       `).join('') || '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Aucun résultat.</td></tr>';
     }
 
-    /* 5. COMPARATEUR */
     function renderCompare() {
       const q = (document.getElementById('compare-filter-input')?.value || '').toLowerCase().trim();
       const map = new Map();
@@ -1272,7 +1424,6 @@
       }).join('') || '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Aucun produit comparé.</td></tr>';
     }
 
-    /* 6. BASE PRIX */
     function renderPricesTab() {
       const sel = document.getElementById('price-sup-select');
       const cur = sel.value || state.suppliers[0].id;
@@ -1318,7 +1469,6 @@
       saveState(); closeModal(); renderPricesTab(); showToast('Fournisseur renommé.');
     }
 
-    /* 7. HISTORIQUE & SAUVEGARDES */
     function renderHistory() {
       document.getElementById('history-count').textContent = state.history.length;
       document.getElementById('history-body').innerHTML = state.history.map(h => `
@@ -1346,7 +1496,7 @@
       r.onload = e => {
         try {
           const data = JSON.parse(e.target.result);
-          if (data.kits && data.suppliers) { state = data; saveState(); switchTab('dashboard'); showToast('Sauvegarde importée !'); }
+          if (isValidState(data)) { state = data; saveState(); switchTab('dashboard'); showToast('Sauvegarde importée !'); }
           else showToast('Fichier invalide.');
         } catch { showToast('Erreur de lecture JSON.'); }
       };
@@ -1361,10 +1511,21 @@
       a.download = `HMA_Synthese_Historique_${new Date().toISOString().split('T')[0]}.csv`; a.click();
     }
     function confirmResetModal() {
-      openModal('Réinitialiser', '<p>Restaurer toutes les données d\'origine (Kits + 20 fournisseurs) ?</p>', `<button onclick="closeModal()" class="px-3 py-1.5 text-xs rounded-lg border bg-white">Annuler</button><button onclick="state=JSON.parse(JSON.stringify(DEFAULT_STATE));saveState();closeModal();switchTab('dashboard');showToast('Données réinitialisées.');" class="px-3 py-1.5 text-xs rounded-lg bg-rose-600 text-white font-semibold">Réinitialiser</button>`);
+      openModal(
+        'Réinitialiser',
+        '<p>Restaurer toutes les données d\'origine (Kits + 20 fournisseurs) ?</p>',
+        `<button onclick="closeModal()" class="px-3 py-1.5 text-xs rounded-lg border bg-white">Annuler</button><button onclick="state=JSON.parse(JSON.stringify(DEFAULT_STATE));saveState();closeModal();switchTab('dashboard');showToast('Données réinitialisées.');" class="px-3 py-1.5 text-xs rounded-lg bg-rose-600 text-white font-semibold">Réinitialiser</button>`
+      );
     }
 
-    window.addEventListener('DOMContentLoaded', () => switchTab('dashboard'));
+    window.addEventListener('DOMContentLoaded', async () => {
+      switchTab('dashboard');
+      if (!sbClient) {
+        setSaveBadge('Mode local (Supabase non configuré)', 'warn');
+        return;
+      }
+      await pullStateFromSupabase(false);
+    });
   </script>
 </body>
 </html>
