@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pharmacie HMA — Gestion Intégrée des Commandes</title>
+  <!-- Police Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            hma: {
+              navy: '#0F2D4A',
+              slate: '#1D5B79',
+              bg: '#F4F7FA',
+              light: '#E8EFF5'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #F4F7FA; color: #1E293B; font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F4F7FA; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Impression A4 propre */
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #FFFFFF !important; color: #000000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .print-container { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; }
+      .page-break-inside-avoid { page-break-inside: avoid; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- EN-TÊTE PRINCIPAL (masqué à l'impression) -->
+  <header class="no-print bg-hma-navy text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-hma-slate flex items-center justify-center border border-white/15 shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Pharmacie HMA — Gestion Intégrée des Commandes</h1>
+            <p class="text-xs text-slate-300 font-medium">Hôpital Militaire d'Abidjan (HMA) • Kits MESERMA & 20 Fournisseurs</p>
+          </div>
+        </div>
+        <div class="flex items-center flex-wrap gap-2">
+          <span id="save-badge" class="inline-flex items-center gap-1.5 text-xs bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="save-badge-text">Sauvegardé automatiquement</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- NAVIGATION PAR ONGLETS -->
+      <nav class="flex overflow-x-auto gap-1 -mb-px no-scrollbar items-end" aria-label="Navigation principale">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-xs font-medium rounded-t-xl border-b-2 transition cursor-pointer">1. Tableau de bord & Synthèse</button>
+        <button data-tab="kits" onclick="switchTab('kits')" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-xs font-medium rounded-t-xl border-b-2 transition cursor-pointer">2. Kits Chirurgicaux (MESERMA)</button>
+        <button data-tab="suppliers" onclick="switchTab('suppliers')" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-xs font-medium rounded-t-xl border-b-2 transition cursor-pointer">3. Bons Fournisseurs (20)</button>
+        <button data-tab="search" onclick="switchTab('search')" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-xs font-medium rounded-t-xl border-b-2 transition cursor-pointer">4. Recherche (« Qui livre ? »)</button>
+        <button data-tab="compare" onclick="switchTab('compare')" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-xs font-medium rounded-t-xl border-b-2 transition cursor-pointer">5. Comparateur de Prix</button>
+        <button data-tab="prices" onclick="switchTab('prices')" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-xs font-medium rounded-t-xl border-b-2 transition cursor-pointer">6. Base Prix & Fournisseurs</button>
+        <button data-tab="history" onclick="switchTab('history')" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-xs font-medium rounded-t-xl border-b-2 transition cursor-pointer">7. Historique & Sauvegardes</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================= -->
+    <!-- 1. TABLEAU DE BORD & SYNTHÈSE                             -->
+    <!-- ========================================================= -->
+    <section id="tab-dashboard" class="tab-content space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="dash-kpis"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 no-print">
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-hma-navy">Répartition des montants estimés par fournisseur (FCFA)</h2>
+              <p class="text-xs text-slate-500">Inclut les Kits MESERMA et les fournisseurs avec montant &gt; 0</p>
+            </div>
+          </div>
+          <div class="relative h-72 w-full"><canvas id="dashChart"></canvas></div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-hma-navy mb-2">Alertes prioritaires</h2>
+            <p class="text-xs text-slate-500 mb-3">Anomalies détectées sur les bons en cours</p>
+            <div id="dash-alerts-list" class="space-y-2 text-xs max-h-56 overflow-y-auto pr-1"></div>
+          </div>
+          <button onclick="switchTab('suppliers')" class="mt-4 w-full bg-hma-light hover:bg-slate-200 text-hma-navy text-xs font-bold py-2 rounded-xl transition cursor-pointer">
+            Corriger dans Bons Fournisseurs →
+          </button>
+        </div>
+      </div>
+
+      <!-- Tableau de synthèse imprimable des 20 fournisseurs -->
+      <div class="print-container bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-hma-navy">Synthèse des 20 fournisseurs (cliquez pour ouvrir le bon)</h2>
+            <p class="text-xs text-slate-500">État consolidé de tous les bons de commande fournisseurs</p>
+          </div>
+          <div class="no-print flex flex-wrap gap-2">
+            <input type="text" id="dash-sup-search" oninput="renderDashboard()" placeholder="Filtrer un fournisseur..." class="text-xs border border-slate-300 rounded-lg px-3 py-1.5" />
+            <button onclick="window.print()" class="bg-hma-navy hover:bg-hma-slate text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg cursor-pointer">Imprimer la synthèse</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-hma-navy text-white uppercase font-semibold">
+              <tr>
+                <th class="px-3 py-3 text-center w-12">N°</th>
+                <th class="px-4 py-3">Fournisseur</th>
+                <th class="px-3 py-3">N° Bon</th>
+                <th class="px-3 py-3">Date</th>
+                <th class="px-3 py-3 text-right">Nb Articles</th>
+                <th class="px-3 py-3 text-right">Montant Estimé (FCFA)</th>
+                <th class="px-3 py-3 text-center">Statut</th>
+              </tr>
+            </thead>
+            <tbody id="dash-synth-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. KITS CHIRURGICAUX (MESERMA)                            -->
+    <!-- ========================================================= -->
+    <section id="tab-kits" class="tab-content hidden space-y-5">
+      <!-- Paramètres modifiables -->
+      <div class="no-print bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-hma-navy">Paramètres — Kits Chirurgicaux & Casaques (MESERMA)</h2>
+            <p class="text-xs text-slate-500">Nmax = Ns + DL + IC • Stock cible = Nmax × CMM • Qté calculée = max(0, arrondi sup(Cible − SDU))</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="addKitProduct()" class="bg-hma-navy hover:bg-hma-slate text-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">+ Ajouter un kit/produit</button>
+            <button onclick="archiveKitsPO()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Archiver dans l'historique</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          <div class="col-span-2 sm:col-span-1 lg:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Fournisseur</label>
+            <input type="text" id="kit-supplier" oninput="updateKitSettings()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-1.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+            <input type="date" id="kit-date" onchange="updateKitSettings()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-1.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">N° bon</label>
+            <input type="text" id="kit-bon" oninput="updateKitSettings()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-1.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Ns (mois)</label>
+            <input type="number" step="0.1" min="0" id="kit-ns" oninput="updateKitSettings()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-1.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">DL (mois)</label>
+            <input type="number" step="0.1" min="0" id="kit-dl" oninput="updateKitSettings()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-1.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">IC (mois)</label>
+            <input type="number" step="0.1" min="0" id="kit-ic" oninput="updateKitSettings()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-1.5" />
+          </div>
+        </div>
+        <div class="text-xs font-semibold text-hma-navy bg-hma-light px-3 py-2 rounded-lg inline-block">
+          Nmax calculé automatiquement : <span id="kit-nmax" class="font-extrabold">2.0 mois</span>
+        </div>
+      </div>
+
+      <!-- Tableau de saisie & calcul -->
+      <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-hma-navy text-white uppercase font-semibold">
+              <tr>
+                <th class="px-3 py-3 min-w-[200px]">Produit</th>
+                <th class="px-2 py-3 text-center w-14">Sept</th>
+                <th class="px-2 py-3 text-center w-14">Oct</th>
+                <th class="px-2 py-3 text-center w-14">Nov</th>
+                <th class="px-2 py-3 text-right w-14">CMM</th>
+                <th class="px-2 py-3 text-center w-16">SDU</th>
+                <th class="px-2 py-3 text-right w-14">Cible</th>
+                <th class="px-2 py-3 text-right w-14">Sugg.</th>
+                <th class="px-2 py-3 text-right w-14">Calc.</th>
+                <th class="px-2 py-3 text-center w-16 bg-hma-slate">Ajusté</th>
+                <th class="px-2 py-3 text-right w-16 bg-emerald-700">À cmd</th>
+                <th class="px-2 py-3 text-right w-24">Prix (FCFA)</th>
+                <th class="px-2 py-3 text-right w-24">Montant</th>
+                <th class="px-2 py-3 text-center w-16">Impr.?</th>
+                <th class="px-2 py-3 text-center min-w-[120px]">Contrôle / Alerte</th>
+                <th class="px-2 py-3 w-8"></th>
+              </tr>
+            </thead>
+            <tbody id="kits-table-body" class="divide-y divide-slate-100"></tbody>
+            <tfoot class="bg-slate-50 border-t-2 border-slate-300 font-bold text-hma-navy">
+              <tr>
+                <td colspan="10" class="px-3 py-3 text-right uppercase">Totaux Kits (tous articles)</td>
+                <td id="kits-total-qty" class="px-2 py-3 text-right text-emerald-700">0</td>
+                <td></td>
+                <td id="kits-total-amount" class="px-2 py-3 text-right">0 FCFA</td>
+                <td colspan="3"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Zone de prévisualisation & impression du bon MESERMA -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="no-print flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-3">
+            <span class="text-sm font-bold text-hma-navy">Bon de commande MESERMA (A4)</span>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold bg-hma-light text-hma-navy px-3 py-1.5 rounded-lg cursor-pointer">
+              <input type="checkbox" id="kit-print-costs" onchange="renderKitPrintSheet()" class="w-4 h-4 accent-hma-slate" />
+              <span>AVEC COÛTS (total en lettres)</span>
+            </label>
+          </div>
+          <button onclick="window.print()" class="bg-hma-navy hover:bg-hma-slate text-white text-xs font-semibold px-4 py-2 rounded-lg shadow cursor-pointer">Imprimer Bon MESERMA (A4)</button>
+        </div>
+        <div id="kit-print-area" class="print-container max-w-4xl mx-auto"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. BONS FOURNISSEURS (20 FOURNISSEURS)                    -->
+    <!-- ========================================================= -->
+    <section id="tab-suppliers" class="tab-content hidden space-y-5">
+      <div class="no-print bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-end gap-3">
+          <div class="flex-1">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Fournisseur actif</label>
+            <div class="flex items-center gap-2">
+              <button onclick="navSupplier(-1)" title="Précédent" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg text-xs font-bold cursor-pointer">←</button>
+              <select id="sup-select" onchange="selectSupplier(this.value)" class="flex-1 text-sm font-bold text-hma-navy border border-slate-300 rounded-lg px-3 py-2 bg-white"></select>
+              <button onclick="navSupplier(1)" title="Suivant" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg text-xs font-bold cursor-pointer">→</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Date du bon</label>
+            <input type="date" id="sup-date" onchange="updateSupplierMeta()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">N° du bon</label>
+            <input type="text" id="sup-bon" oninput="updateSupplierMeta()" placeholder="Ex: BC-2026-01" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold bg-hma-light text-hma-navy px-3 py-2.5 rounded-lg cursor-pointer">
+              <input type="checkbox" id="sup-with-costs" onchange="updateSupplierMeta()" class="w-4 h-4 accent-hma-slate" />
+              <span>AVEC COÛTS</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="addSupplierLine()" class="bg-hma-navy hover:bg-hma-slate text-white text-xs font-semibold px-3.5 py-2 rounded-lg cursor-pointer">+ Ajouter ligne</button>
+            <button onclick="clearSupplierLines()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold px-3.5 py-2 rounded-lg cursor-pointer">Vider le bon</button>
+            <button onclick="archiveActiveSupplierPO()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg cursor-pointer">Archiver dans l'historique</button>
+          </div>
+          <button onclick="window.print()" class="bg-sky-700 hover:bg-sky-600 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow cursor-pointer">Imprimer le bon (A4)</button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-100 text-slate-700 uppercase font-semibold border-y border-slate-200">
+              <tr>
+                <th class="px-2 py-2.5 w-10 text-center">#</th>
+                <th class="px-3 py-2.5 min-w-[240px]">Produit (catalogue ou libre)</th>
+                <th class="px-2 py-2.5 w-24 text-center">Quantité</th>
+                <th class="px-3 py-2.5 w-28 text-right">Prix Unit.</th>
+                <th class="px-3 py-2.5 w-32 text-right">Coût Total</th>
+                <th class="px-3 py-2.5 min-w-[180px] text-center">Meilleur Prix</th>
+                <th class="px-2 py-2.5 w-10"></th>
+              </tr>
+            </thead>
+            <tbody id="sup-lines-body" class="divide-y divide-slate-100"></tbody>
+            <tfoot class="bg-slate-50 border-t-2 border-slate-300 font-bold text-hma-navy">
+              <tr>
+                <td colspan="2" class="px-3 py-2.5 text-right uppercase">Totaux</td>
+                <td id="sup-total-qty" class="px-2 py-2.5 text-right text-emerald-700">0</td>
+                <td></td>
+                <td id="sup-total-amount" class="px-3 py-2.5 text-right">0 FCFA</td>
+                <td colspan="2"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Zone d'impression A4 propre du bon fournisseur -->
+      <div id="sup-print-area" class="print-container bg-white max-w-4xl mx-auto p-8 sm:p-10 rounded-2xl shadow-md border border-slate-200"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 4. RECHERCHE PRODUITS (« QUI LIVRE ? »)                   -->
+    <!-- ========================================================= -->
+    <section id="tab-search" class="tab-content hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-hma-navy">Recherche Produits (« Qui livre ce produit ? »)</h2>
+            <p class="text-xs text-slate-500">Recherche instantanée sur les 20 fournisseurs et les Kits MESERMA</p>
+          </div>
+          <input type="text" id="global-search-input" oninput="renderSearch()" placeholder="Ex: COMPRESSE, GANT, FIL, KIT, SONDE..." class="w-full sm:w-80 text-sm border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-hma-slate focus:outline-none" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-hma-navy text-white uppercase font-semibold">
+              <tr>
+                <th class="px-4 py-3">Produit</th>
+                <th class="px-4 py-3">Fournisseur</th>
+                <th class="px-3 py-3 text-right">Prix (FCFA)</th>
+                <th class="px-3 py-3 text-center">Badge</th>
+                <th class="px-4 py-3 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="global-search-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5. COMPARATEUR DE PRIX                                    -->
+    <!-- ========================================================= -->
+    <section id="tab-compare" class="tab-content hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-hma-navy">Comparateur de Prix (« Qui vend le moins cher ? »)</h2>
+            <p class="text-xs text-slate-500">Produits présents chez au moins 2 fournisseurs</p>
+          </div>
+          <input type="text" id="compare-filter-input" oninput="renderCompare()" placeholder="Filtrer un produit..." class="w-full sm:w-72 text-sm border border-slate-300 rounded-xl px-3.5 py-2" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-hma-navy text-white uppercase font-semibold">
+              <tr>
+                <th class="px-4 py-3">Produit</th>
+                <th class="px-2 py-3 text-center">Nb Offres</th>
+                <th class="px-3 py-3">Le moins cher</th>
+                <th class="px-3 py-3 text-right">Prix Mini</th>
+                <th class="px-3 py-3 text-right">Prix Maxi</th>
+                <th class="px-3 py-3 text-right">Économie</th>
+                <th class="px-4 py-3">Toutes les offres</th>
+              </tr>
+            </thead>
+            <tbody id="compare-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 6. BASE DE PRIX & FOURNISSEURS                            -->
+    <!-- ========================================================= -->
+    <section id="tab-prices" class="tab-content hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+          <div class="flex-1">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Choisir un fournisseur (Base PRIX_FOURNISSEURS)</label>
+            <select id="price-sup-select" onchange="renderPricesTab()" class="w-full sm:w-80 text-sm font-bold text-hma-navy border border-slate-300 rounded-lg px-3 py-2 bg-white"></select>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openRenameSupplierModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold px-3.5 py-2 rounded-lg cursor-pointer">Renommer fournisseur</button>
+            <button onclick="openAddCatalogModal()" class="bg-hma-navy hover:bg-hma-slate text-white text-xs font-semibold px-3.5 py-2 rounded-lg cursor-pointer">+ Ajouter produit au catalogue</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-100 text-slate-700 uppercase font-semibold border-y border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5">Produit</th>
+                <th class="px-3 py-2.5 w-40 text-right">Prix unitaire (FCFA)</th>
+                <th class="px-3 py-2.5 w-16 text-center">Suppr.</th>
+              </tr>
+            </thead>
+            <tbody id="price-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 7. HISTORIQUE & SAUVEGARDES                               -->
+    <!-- ========================================================= -->
+    <section id="tab-history" class="tab-content hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h2 class="text-base font-bold text-hma-navy mb-1">Sauvegardes & Exports de données</h2>
+        <p class="text-xs text-slate-500 mb-4">Toutes vos données sont sauvegardées automatiquement dans ce navigateur (localStorage).</p>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="exportJSON()" class="bg-hma-navy hover:bg-hma-slate text-white text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer">Exporter JSON complet</button>
+          <label class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer">
+            Importer sauvegarde JSON
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+          <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer">Exporter Synthèse & Historique CSV (Excel)</button>
+          <button onclick="confirmResetModal()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer ml-auto">Réinitialiser aux données d'origine</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-hma-navy">Historique des bons archivés (MESERMA + Fournisseurs)</h2>
+            <p class="text-xs text-slate-500">Consultez le détail ou supprimez une archive</p>
+          </div>
+          <span id="history-count" class="text-xs font-bold bg-hma-light text-hma-navy px-2.5 py-1 rounded-full">0</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 text-slate-600 uppercase font-semibold border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Date</th>
+                <th class="px-4 py-3">N° Bon</th>
+                <th class="px-4 py-3">Fournisseur</th>
+                <th class="px-3 py-3 text-right">Articles</th>
+                <th class="px-3 py-3 text-right">Unités</th>
+                <th class="px-3 py-3 text-right">Montant (FCFA)</th>
+                <th class="px-4 py-3 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="history-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALE PERSONNALISÉE -->
+  <div id="modal-overlay" class="no-print hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 bg-hma-navy text-white flex items-center justify-between">
+        <h3 id="modal-title" class="text-sm font-bold">Titre</h3>
+        <button onclick="closeModal()" class="text-slate-300 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <div id="modal-body" class="p-5 text-sm text-slate-700 max-h-[65vh] overflow-y-auto"></div>
+      <div id="modal-footer" class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden bg-hma-navy text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-white/10"></div>
+
+  <script>
+    const STORAGE_KEY = 'pharmacie_hma_integree_v1';
+
+    const DEFAULT_STATE = {
+      kitSettings: { supplier: 'MESERMA', date: '2026-12-14', bonNum: 'ND', ns: 0.5, dl: 0.5, ic: 1 },
+      kits: [
+        { id: 'k1', name: 'KIT ANESTHÉSIE GÉNÉRALE', sept: 52, oct: 61, nov: 45, sdu: 79, adjusted: '', price: 38705, print: false },
+        { id: 'k2', name: 'KIT ANESTHÉSIE RACHI', sept: 71, oct: 59, nov: 44, sdu: 93, adjusted: '', price: 29179, print: false },
+        { id: 'k3', name: 'KIT CÉSARIENNE', sept: 23, oct: 21, nov: 15, sdu: 17, adjusted: '', price: 49805, print: false },
+        { id: 'k4', name: 'KIT GEU', sept: 1, oct: 0, nov: 3, sdu: 2, adjusted: '', price: 41330, print: false },
+        { id: 'k5', name: 'KIT HERNIE INGUINALE BILATÉRALE (HIB)', sept: 12, oct: 7, nov: 4, sdu: 15, adjusted: 3, price: 31431, print: false },
+        { id: 'k6', name: 'KIT HERNIE INGUINALE UNILATÉRALE (HIU)', sept: 5, oct: 6, nov: 7, sdu: 17, adjusted: '', price: 27754, print: false },
+        { id: 'k7', name: 'KIT APPENDICITE', sept: 5, oct: 5, nov: 4, sdu: 16, adjusted: '', price: 37415, print: false },
+        { id: 'k8', name: 'CASAQUE RENFORCEE', sept: 180, oct: 185, nov: 188, sdu: 474, adjusted: '', price: null, print: true },
+        { id: 'k9', name: 'TROUSSE CESARIENNE', sept: 28, oct: 30, nov: 32, sdu: 0, adjusted: '', price: null, print: true },
+        { id: 'k10', name: 'TROUSSE UNIVERSELLE', sept: 65, oct: 66, nov: 69, sdu: 0, adjusted: '', price: null, print: true },
+        { id: 'k11', name: 'TRU', sept: 0, oct: 0, nov: 0, sdu: 0, adjusted: 40, price: null, print: true }
+      ],
+      activeSupplierId: 'grace_medical',
+      suppliers: [
+        {
+          id: 'grace_medical', nom: 'GRACE MEDICAL', date: '2026-12-17', bonNum: '', avecCouts: true,
+          catalog: [
+            { produit: 'BANDE ADHESIVE 1MX0,18M', prix: 3000 }, { produit: 'CHARLOTTES p/100', prix: 3500 },
+            { produit: 'FIL NYLON N°1 B/12', prix: 4000 }, { produit: 'FIL NYLON N°1/0 B/12', prix: 4000 },
+            { produit: 'FIL NYLON N°2/0 B/12', prix: 4000 }, { produit: 'FIL NYLON N°3/0 B/12', prix: 4000 },
+            { produit: 'FIL RESORBABLE 1/0 BOUT ROND B/12', prix: 7000 }, { produit: 'FIL RESORBABLE N°0 BOUT ROND B/12', prix: 7000 },
+            { produit: 'FIL RESORBABLE N°3/0 BOUT ROND B/12', prix: 7000 }, { produit: 'FIL RESORBABLE N°1 BOUT ROND B/12', prix: 7000 },
+            { produit: 'FIL RESORBABLE N°2/0 BOUT ROND B/12', prix: 7000 }, { produit: 'FIL RESORBABLE N°2 BOUT ROND B/12', prix: 7000 },
+            { produit: 'LAME BISTOURI N 24 p/100', prix: 3000 }, { produit: 'FIL NYLON N 0 P/12', prix: 4000 },
+            { produit: 'FIL NYLON N 2 P/12', prix: 4000 }, { produit: 'FIL RESORBABLE N 0 P/12', prix: 7000 },
+            { produit: 'PERFUSEUR ADULTE P/25', prix: 3500 }, { produit: 'THERMOMETRE P/120', prix: 80000 },
+            { produit: 'SERINGUE A INSULINE P/100', prix: 5000 }, { produit: 'TEST DE GROSSESSE P/50', prix: 3000 },
+            { produit: 'LAME BISTOURI N 23 p/100', prix: 3000 }, { produit: 'FIL RESORBABLE N°4/0 BOUT ROND B/12', prix: 7000 },
+            { produit: 'BANDE CREPE 4,5X05CM p/12', prix: 1500 }, { produit: 'BANDE CREPE 4,5X10CM p/12', prix: 3000 },
+            { produit: 'BANDE CREPE 4,5X15CM p/12', prix: 3500 }, { produit: 'FIL NYLON N°4/0 B/12', prix: 3000 },
+            { produit: 'EPICRANIEN P/100', prix: 4000 }, { produit: 'COTON CHIR LOHM PLIE LPPR/1KG', prix: 3500 }
+          ],
+          lines: [
+            { produit: 'BANDE CREPE 4,5X10CM p/12', quantite: 3 }, { produit: 'BANDE CREPE 4,5X15CM p/12', quantite: 10 },
+            { produit: 'BANDE CREPE 4,5X05CM p/12', quantite: 3 }, { produit: 'BANDE ADHESIVE 1MX0,18M', quantite: 50 },
+            { produit: 'FIL NYLON N°2/0 B/12', quantite: 4 }, { produit: 'FIL NYLON N°4/0 B/12', quantite: 2 },
+            { produit: 'FIL RESORBABLE 1/0 BOUT ROND B/12', quantite: 2 }, { produit: 'FIL RESORBABLE N°1 BOUT ROND B/12', quantite: 3 },
+            { produit: 'FIL RESORBABLE N°2/0 BOUT ROND B/12', quantite: 4 }, { produit: 'FIL RESORBABLE N°2 BOUT ROND B/12', quantite: 3 },
+            { produit: 'CHARLOTTES p/100', quantite: 2 }, { produit: 'FIL NYLON N 0 P/12', quantite: 3 },
+            { produit: 'FIL NYLON N°3/0 B/12', quantite: 4 }, { produit: 'FIL RESORBABLE N°0 BOUT ROND B/12', quantite: 3 },
+            { produit: 'LAME BISTOURI N 23 p/100', quantite: 3 }, { produit: 'FIL RESORBABLE N°3/0 BOUT ROND B/12', quantite: 3 },
+            { produit: 'EPICRANIEN P/100', quantite: 1 }, { produit: 'COTON CHIR LOHM PLIE LPPR/1KG', quantite: 20 }
+          ]
+        },
+        {
+          id: 'altamed', nom: 'ALTAMED', date: '2026-12-17', bonNum: '', avecCouts: true,
+          catalog: [
+            { produit: 'ALCOOL ETHYL 90 CPF LITRE', prix: 8500 }, { produit: 'GANT DE CHIRURGIE STERILE LABELL T7,5 p/50', prix: 8500 },
+            { produit: 'GANT DE CHIRURGIE STERILE LABELL T8 p/50', prix: 8500 }, { produit: 'GANT EXAMENT LATEX NST carton/10', prix: 21000 },
+            { produit: 'SPÉCULUM p/100', prix: 20000 }, { produit: 'MASQUE DE NEBULISATION ADULTE', prix: 500 },
+            { produit: 'MASQUE DE NEBULISATION PED', prix: 500 }, { produit: 'PERFUSEUR PEDIATRIQUE', prix: 500 },
+            { produit: 'SONDE D\'INTUBATION 5,5 P/25', prix: 8500 }, { produit: 'SONDE D\'INTUBATION 6,5 P/25', prix: 9000 },
+            { produit: 'PERFUSEUR ADULTE P/25', prix: 2950 }, { produit: 'CATHTER G20 P/100', prix: 8500 },
+            { produit: 'CATHTER G22 P/100', prix: 8500 }, { produit: 'CATHETER G24 P/100', prix: 8500 },
+            { produit: 'CHARLOTTE P/100', prix: 2700 }, { produit: 'SERINGUE 10CC P/100', prix: 3000 },
+            { produit: 'MASQUE CHIRURGICAL P/50', prix: 1500 }, { produit: 'PROLONGATEUR 150CM', prix: 170 },
+            { produit: 'ROBINET A TROIS VOIES P/50', prix: 8850 }, { produit: 'SONDE D\'INTUBATION 4,5 P/25', prix: 9000 },
+            { produit: 'SONDE D\'INTUBATION 5 P/25', prix: 9000 }, { produit: 'SONDE D\'INTUBATION 7 P/25', prix: 9000 },
+            { produit: 'MASQUE A OXYGENE ADULTE', prix: 553 }, { produit: 'MASQUE A OXYGENE HAUTE CONCENTRATION ADULTE', prix: null },
+            { produit: 'MASQUE A OXYGENE PEDIATRIQUE', prix: 450 }, { produit: 'COMPRESSE NST 40X40 P/100', prix: 1900 },
+            { produit: 'FILTRE ANTI-BACTERIEN ADULTE', prix: 850 }, { produit: 'TRANSFUSEUR P/25', prix: 3500 },
+            { produit: 'AIGUILLE A PL 18 P/50', prix: 18500 }, { produit: 'SERINGUE 60CC BOUT VISSABLE p/25', prix: 4750 }
+          ],
+          lines: [
+            { produit: 'GANT DE CHIRURGIE STERILE LABELL T7,5 p/50', quantite: 4 },
+            { produit: 'GANT DE CHIRURGIE STERILE LABELL T8 p/50', quantite: 4 },
+            { produit: 'AIGUILLE A PL 18 P/50', quantite: 1 },
+            { produit: 'COMPRESSE NST 40X40 P/100', quantite: 50 },
+            { produit: 'FILTRE ANTI-BACTERIEN ADULTE', quantite: 60 },
+            { produit: 'TRANSFUSEUR P/25', quantite: 2 },
+            { produit: 'PERFUSEUR ADULTE P/25', quantite: 8 }
+          ]
+        },
+        {
+          id: 'kfn', nom: 'KFN', date: '2026-12-17', bonNum: '', avecCouts: true,
+          catalog: [
+            { produit: 'BANDE CREPE 4,5X05CM p/12', prix: 1500 }, { produit: 'BANDE CREPE 4,5X10CM p/12', prix: null },
+            { produit: 'BANDE CREPE 4,5X15CM p/12', prix: 3500 }, { produit: 'CATHETER G20 p/100', prix: 7500 },
+            { produit: 'CATHTER G22 P/100', prix: 7500 }, { produit: 'CATHETER G24 p/100', prix: 7500 },
+            { produit: 'SERINGUE 20CC p/50', prix: 3500 }, { produit: 'POT A URINE p/100', prix: 10000 },
+            { produit: 'SERINGUE 10CC p/100', prix: 2800 }, { produit: 'SERINGUE 2CC p/100', prix: 2500 },
+            { produit: 'SERINGUE 5CC p/100', prix: 2500 }, { produit: 'SERINGUE 60CC BOUT CONIQUE p/25', prix: 4500 },
+            { produit: 'SERINGUE 60CC BOUT VISSABLE p/25', prix: 4500 }, { produit: 'SONDE NASO GASTRIQUE STERILE 16 p/25', prix: 7500 },
+            { produit: 'SONDE DE FOLEY N 16 P/10', prix: 3500 }, { produit: 'SONDE DE FOLEY N 14 P/10', prix: 3000 },
+            { produit: 'SONDE DE FOLEY N 18 P/10', prix: 3500 }, { produit: 'SONDE ASPIRATION 16 P/25', prix: 7500 },
+            { produit: 'POCHE A URINE VIDANGEABLE 2L p/10', prix: 3000 }, { produit: 'PENIFLOW TAILLE L', prix: 450 },
+            { produit: 'THERMOMETRE ELECTRO P/10', prix: 7000 }, { produit: 'TROCARD N-18 BOUT ROSE P/100', prix: 5000 }
+          ],
+          lines: [
+            { produit: 'CATHETER G20 p/100', quantite: 2 }, { produit: 'CATHTER G22 P/100', quantite: 2 },
+            { produit: 'CATHETER G24 p/100', quantite: 2 }, { produit: 'PENIFLOW TAILLE L', quantite: 20 },
+            { produit: 'SERINGUE 10CC p/100', quantite: 16 }, { produit: 'SERINGUE 2CC p/100', quantite: 1 },
+            { produit: 'SERINGUE 5CC p/100', quantite: 1 }, { produit: 'SERINGUE 20CC p/50', quantite: 1 },
+            { produit: 'SONDE NASO GASTRIQUE STERILE 16 p/25', quantite: 1 }, { produit: 'SERINGUE 60CC BOUT VISSABLE p/25', quantite: 2 },
+            { produit: 'SONDE DE FOLEY N 18 P/10', quantite: 1 }, { produit: 'SONDE ASPIRATION 16 P/25', quantite: 1 },
+            { produit: 'SONDE DE FOLEY N 16 P/10', quantite: 5 }, { produit: 'POCHE A URINE VIDANGEABLE 2L p/10', quantite: 5 }
+          ]
+        },
+        {
+          id: 'alimak', nom: 'ALIMAK', date: '2026-12-17', bonNum: '', avecCouts: false,
+          catalog: [
+            { produit: 'COMPRESSE NST 40X40 P/100', prix: 1900 }, { produit: 'COMPRESSE ST 10CMX10CM BTE 10', prix: 300 },
+            { produit: 'FLACON DE REDON', prix: 4500 }, { produit: 'ATTELLE DE CHEVILLE M', prix: null },
+            { produit: 'ATTELLE GENOU UNIQUE', prix: null }, { produit: 'LAME DE DELBET', prix: null },
+            { produit: 'PROTHESE HERNIERE 15*15 P/3', prix: 30000 }, { produit: 'PROTHESE HERNIERE 11*6 P/6', prix: 21000 },
+            { produit: 'PERFUSEUR ADULTE P/25', prix: 2000 }, { produit: 'FIL DE CERCLAGE P/12', prix: 110580 },
+            { produit: 'PROLONGATEUR 150CM', prix: 300 }, { produit: 'SERINGUE 10CC p/100', prix: 2800 },
+            { produit: 'SERINGUE 60CC BOUT CONIQUE p/25', prix: 3375 }
+          ],
+          lines: [
+            { produit: 'FLACON DE REDON', quantite: 20 }, { produit: 'LAME DE DELBET', quantite: 20 },
+            { produit: 'ATTELLE DE CHEVILLE M', quantite: 2 }, { produit: 'ATTELLE GENOU UNIQUE', quantite: 2 },
+            { produit: 'SERINGUE 60CC BOUT CONIQUE p/25', quantite: 2 }
+          ]
+        },
+        {
+          id: 'medicakare', nom: 'MEDICAKARE', date: '2026-12-17', bonNum: '', avecCouts: false,
+          catalog: [
+            { produit: 'HYPAFIX (ADH EXTEN HYPO', prix: 4500 }, { produit: 'SERUM SALE 3L CARTON/4', prix: 7750 },
+            { produit: 'CATHETER VEINEUX CENTRALE 2L', prix: 17500 }, { produit: 'CATHETER VEINEUX CENTRALE 3L', prix: 17500 },
+            { produit: 'LAME DE DELBET', prix: null }
+          ],
+          lines: [{ produit: 'HYPAFIX (ADH EXTEN HYPO', quantite: 20 }, { produit: 'LAME DE DELBET', quantite: 20 }]
+        },
+        {
+          id: 'jack', nom: 'JACK (PHARMACIE ANIAMAN)', date: '2026-12-17', bonNum: '', avecCouts: false,
+          catalog: [
+            { produit: 'BANDELETTE URINAIRE URS B/100', prix: 9000 }, { produit: 'GLUCOMETTRE', prix: 8900 }, { produit: 'BANDELETTE B/25', prix: 8900 }
+          ],
+          lines: [{ produit: 'BANDELETTE B/25', quantite: 20 }, { produit: 'GLUCOMETTRE', quantite: 10 }]
+        },
+        {
+          id: 'eye_medical', nom: 'EYE MEDICAL', date: '2026-12-17', bonNum: '', avecCouts: true,
+          catalog: [
+            { produit: 'CHAMP STERILE TROUE A POCHE SCHT/5', prix: null }, { produit: 'AJL VISC 1,4% SUBST. VISC LOURD', prix: null },
+            { produit: 'IMPLANT PLIABLE MONOPIECE 24D', prix: null }, { produit: 'COUTEAU 15° bte/6', prix: null }
+          ],
+          lines: [
+            { produit: 'IMPLANT PLIABLE MONOPIECE 24D', quantite: null },
+            { produit: 'COUTEAU 15° bte/6', quantite: 20 },
+            { produit: 'IMPLANT PLIABLE MONOPIECE 24D', quantite: null }
+          ]
+        },
+        {
+          id: 'med_distribution', nom: 'MED-DISTRIBUTION', date: '2026-12-17', bonNum: '', avecCouts: true,
+          catalog: [
+            { produit: 'Fil suture resorbable 8/0 bt/12', prix: 6000 },
+            { produit: 'Fil de suture monofilament double serti 10/0 (3/8) bt/12', prix: 5500 },
+            { produit: 'COQUE STERILE', prix: 350 }
+          ],
+          lines: [
+            { produit: 'COQUE STERILE', quantite: 200 },
+            { produit: 'Fil de suture monofilament double serti 10/0 (3/8) bt/12', quantite: 3 }
+          ]
+        },
+        {
+          id: 'galaad_service', nom: 'GALAAD SERVICE', date: '2026-12-17', bonNum: '', avecCouts: false,
+          catalog: [{ produit: 'BANDE RESIGNE 4MX15CM', prix: null }],
+          lines: [{ produit: 'BANDE RESIGNE 4MX15CM', quantite: 20 }]
+        },
+        {
+          id: 'pharmacie_roche', nom: 'PHARMACIE ROCHE', date: '2026-12-17', bonNum: 'ND', avecCouts: false,
+          catalog: [
+            { produit: 'ISO BETADINE OCULAIRE 5 % 125 ML', prix: null },
+            { produit: 'PHENOCAINE PLUS INJ B/5', prix: null },
+            { produit: 'CEBESINE COLLYRE', prix: null }
+          ],
+          lines: [{ produit: 'PHENOCAINE PLUS INJ B/5', quantite: 15 }, { produit: 'CEBESINE COLLYRE', quantite: 10 }]
+        },
+        {
+          id: 'medistore', nom: 'MEDISTORE', date: '2026-12-17', bonNum: '', avecCouts: false,
+          catalog: [
+            { produit: 'Fil suture resorbable 8/0 bt/12', prix: null },
+            { produit: 'Fil de suture monofilament double serti 10/0 (3/8) bt/12', prix: null },
+            { produit: 'APPAMIDE PLUS', prix: null }
+          ],
+          lines: [{ produit: 'APPAMIDE PLUS', quantite: 10 }]
+        },
+        {
+          id: 'kam_sante', nom: 'KAM SANTE', date: '2026-12-17', bonNum: '', avecCouts: false,
+          catalog: [
+            { produit: 'COTON CHIR LOHM PLIE LPPR/500G', prix: 2000 }, { produit: 'POCHE A URINE VIDANGEABLE 2L p/10', prix: 2500 },
+            { produit: 'SOFFBAN 2,7MX10CM p/12', prix: 3500 }, { produit: 'SONDE FOLEY MIX CH16 PEN p/10', prix: 3500 },
+            { produit: 'POCHE DE COLOSTOMIE p/20', prix: 50000 }, { produit: 'GANT DE REVISION P/25', prix: 37500 },
+            { produit: 'TRANSFUSEUR P/25', prix: 3500 }, { produit: 'TROCARD N-18 BOUT ROSE P/100', prix: 5000 }
+          ],
+          lines: []
+        },
+        {
+          id: 'ozimed', nom: 'OZIMED', date: '2026-12-17', bonNum: '', avecCouts: false,
+          catalog: [
+            { produit: 'SONDE SILICONNE A DEUX VOIES CH18 P/10', prix: 30000 },
+            { produit: 'SONDE SILICONNE A DEUX VOIES CH20 P/10', prix: 30000 },
+            { produit: 'SONDE SILICONNE A TROIS VOIES CH20 P/10', prix: 100000 },
+            { produit: 'SONDE SILICONNE A TROIS VOIES CH22 P/10', prix: 100000 }
+          ],
+          lines: []
+        },
+        {
+          id: 'interbio', nom: 'INTERBIO', date: '2026-12-17', bonNum: '', avecCouts: false,
+          catalog: [
+            { produit: 'Cassette Phaco, ZEISS Visalis 500', prix: null },
+            { produit: 'Balanced salt solution 500cc', prix: null },
+            { produit: 'Cébésine collyre', prix: null }
+          ],
+          lines: []
+        },
+        {
+          id: 'kairos', nom: 'KAIROS', date: '2026-12-17', bonNum: '', avecCouts: false,
+          catalog: [
+            { produit: 'Substance viscoélastique (HPMC)', prix: null },
+            { produit: 'Kératome 2.8', prix: null },
+            { produit: 'Couteau 15°', prix: null }
+          ],
+          lines: []
+        },
+        {
+          id: 'docteur_firas', nom: 'DOCTEUR FIRAS', date: '2026-12-17', bonNum: '', avecCouts: false,
+          catalog: [
+            { produit: 'CASSETTE PHACO E', prix: null },
+            { produit: 'PHACO SET 20G', prix: null },
+            { produit: 'BLEU DE TRYPAN', prix: null }
+          ],
+          lines: []
+        },
+        { id: 'nouveau_1', nom: 'NOUVEAU FOURNISSEUR 1', date: '2026-12-17', bonNum: '', avecCouts: false, catalog: [], lines: [] },
+        { id: 'nouveau_2', nom: 'NOUVEAU FOURNISSEUR 2', date: '2026-12-17', bonNum: '', avecCouts: false, catalog: [], lines: [] },
+        { id: 'nouveau_3', nom: 'NOUVEAU FOURNISSEUR 3', date: '2026-12-17', bonNum: '', avecCouts: false, catalog: [], lines: [] },
+        { id: 'nouveau_4', nom: 'NOUVEAU FOURNISSEUR 4', date: '2026-12-17', bonNum: '', avecCouts: false, catalog: [], lines: [] }
+      ],
+      history: []
+    };
+
+    let state = loadState();
+    let dashChartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.kits && parsed.suppliers) return parsed;
+        }
+      } catch (e) { console.error(e); }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const d = new Date();
+        const el = document.getElementById('save-badge-text');
+        if (el) el.textContent = `Sauvegardé à ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      } catch (e) { console.error(e); }
+    }
+
+    function norm(s) { return (s || '').toString().trim().toLowerCase().replace(/\s+/g, ' '); }
+    function fmtNum(n) { return new Intl.NumberFormat('fr-FR').format(Math.round(n || 0)); }
+    function fmtFCFA(n) { return fmtNum(n) + ' FCFA'; }
+    function fmtDateFR(iso) { return iso ? iso.split('-').reverse().join('/') : '—'; }
+
+    function numberToFrenchWords(num) {
+      num = Math.round(Math.abs(num || 0));
+      if (num === 0) return 'Zéro';
+      const u = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf'];
+      const t10 = ['dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf'];
+      const tens = ['', '', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante', 'soixante', 'quatre-vingt', 'quatre-vingt'];
+      const b100 = n => {
+        if (n < 10) return u[n];
+        if (n < 20) return t10[n - 10];
+        const t = Math.floor(n / 10), r = n % 10;
+        if (t === 7 || t === 9) return tens[t] + (t === 7 && r === 1 ? ' et ' : '-') + t10[r];
+        if (t === 8) return tens[t] + (r === 0 ? 's' : '-' + u[r]);
+        return r === 0 ? tens[t] : r === 1 ? tens[t] + ' et un' : tens[t] + '-' + u[r];
+      };
+      const b1000 = n => {
+        const h = Math.floor(n / 100), r = n % 100;
+        let s = h === 1 ? 'cent' : h > 1 ? u[h] + ' cent' + (r === 0 ? 's' : '') : '';
+        if (r > 0) s += (s ? ' ' : '') + b100(r);
+        return s;
+      };
+      const parts = [];
+      const mil = Math.floor(num / 1000000), k = Math.floor((num % 1000000) / 1000), r = num % 1000;
+      if (mil > 0) parts.push(mil === 1 ? 'un million' : b1000(mil) + ' millions');
+      if (k > 0) parts.push(k === 1 ? 'mille' : b1000(k) + ' mille');
+      if (r > 0) parts.push(b1000(r));
+      const res = parts.join(' ').trim();
+      return res.charAt(0).toUpperCase() + res.slice(1);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function openModal(title, bodyHtml, footerHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-footer').innerHTML = footerHtml;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+
+    /* NAVIGATION */
+    function switchTab(id) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('tab-' + id);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === id;
+        btn.classList.toggle('bg-hma-bg', active);
+        btn.classList.toggle('text-hma-navy', active);
+        btn.classList.toggle('border-emerald-400', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('text-slate-200', !active);
+        btn.classList.toggle('border-transparent', !active);
+      });
+      if (id === 'dashboard') renderDashboard();
+      if (id === 'kits') renderKits();
+      if (id === 'suppliers') renderSuppliers();
+      if (id === 'search') renderSearch();
+      if (id === 'compare') renderCompare();
+      if (id === 'prices') renderPricesTab();
+      if (id === 'history') renderHistory();
+    }
+
+    /* CALCULS KITS */
+    function computeKit(k) {
+      const s = state.kitSettings;
+      const nmax = (Number(s.ns) || 0) + (Number(s.dl) || 0) + (Number(s.ic) || 0);
+      const cmm = ((Number(k.sept) || 0) + (Number(k.oct) || 0) + (Number(k.nov) || 0)) / 3;
+      const target = nmax * cmm;
+      const sugg = target - (Number(k.sdu) || 0);
+      const calc = Math.max(0, Math.ceil(sugg));
+      const hasAdj = k.adjusted !== '' && k.adjusted !== null && k.adjusted !== undefined && !isNaN(Number(k.adjusted));
+      const qty = hasAdj ? Math.max(0, Math.round(Number(k.adjusted))) : calc;
+      const price = k.price === null || k.price === '' || k.price === undefined ? null : Number(k.price);
+      const amount = price !== null ? qty * price : 0;
+      const alerts = [];
+      if (qty > 0 && price === null) alerts.push('Prix manquant');
+      if (k.sdu === 0 && qty > 0) alerts.push('Stock 0');
+      if (hasAdj) alerts.push('Ajusté');
+      return { ...k, cmm, target, sugg, calc, qty, price, amount, alerts };
+    }
+
+    /* CALCULS FOURNISSEURS */
+    function getSupPrice(sup, prod) {
+      const key = norm(prod);
+      const item = (sup.catalog || []).find(c => norm(c.produit) === key);
+      return item && item.prix !== null && item.prix !== undefined ? Number(item.prix) : null;
+    }
+
+    function getAllOffers(prod) {
+      const key = norm(prod);
+      const offers = [];
+      if (!key) return offers;
+      state.suppliers.forEach(s => {
+        (s.catalog || []).forEach(c => {
+          if (norm(c.produit) === key && c.prix !== null && c.prix !== undefined && Number(c.prix) > 0) {
+            offers.push({ supplierId: s.id, supplier: s.nom, prix: Number(c.prix) });
+          }
+        });
+      });
+      return offers.sort((a, b) => a.prix - b.prix);
+    }
+
+    function getSupTotals(sup) {
+      let units = 0, amount = 0, missingQty = 0, missingPrice = 0, betterElsewhere = 0;
+      const seen = {};
+      (sup.lines || []).forEach(l => {
+        const k = norm(l.produit);
+        if (k) seen[k] = (seen[k] || 0) + 1;
+        const q = l.quantite === null || l.quantite === '' || l.quantite === undefined ? 0 : Number(l.quantite);
+        if (!q || q <= 0) missingQty++;
+        const p = getSupPrice(sup, l.produit);
+        if (p === null) missingPrice++;
+        else {
+          amount += q * p;
+          const offers = getAllOffers(l.produit);
+          if (offers.length > 1 && offers[0].prix < p) betterElsewhere++;
+        }
+        units += q;
+      });
+      const dupes = Object.values(seen).filter(v => v > 1).length;
+      return { lines: (sup.lines || []).length, units, amount, missingQty, missingPrice, betterElsewhere, dupes };
+    }
+
+    /* 1. TABLEAU DE BORD & SYNTHÈSE */
+    function renderDashboard() {
+      const kits = state.kits.map(computeKit);
+      const kitUnits = kits.filter(k => k.print).reduce((a, k) => a + k.qty, 0);
+      const kitAmount = kits.filter(k => k.print).reduce((a, k) => a + k.amount, 0);
+
+      let activeBons = kitUnits > 0 ? 1 : 0;
+      let totalUnits = kitUnits;
+      let totalAmount = kitAmount;
+      let totalAlerts = kits.filter(k => k.print && k.price === null && k.qty > 0).length;
+      const alertItems = [];
+      const chartLabels = [];
+      const chartValues = [];
+
+      if (kitAmount > 0) { chartLabels.push('MESERMA (Kits)'); chartValues.push(kitAmount); }
+
+      state.suppliers.forEach(s => {
+        const t = getSupTotals(s);
+        if (t.lines > 0) activeBons++;
+        totalUnits += t.units;
+        totalAmount += t.amount;
+        totalAlerts += t.missingQty + t.missingPrice + t.betterElsewhere + t.dupes;
+        if (t.amount > 0) { chartLabels.push(s.nom); chartValues.push(t.amount); }
+        if (t.missingQty) alertItems.push(`<div class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900"><strong>${s.nom}</strong> : ${t.missingQty} quantité(s) manquante(s)</div>`);
+        if (t.dupes) alertItems.push(`<div class="p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-900"><strong>${s.nom}</strong> : ${t.dupes} doublon(s) détecté(s)</div>`);
+        if (t.betterElsewhere) alertItems.push(`<div class="p-2 rounded-lg bg-sky-50 border border-sky-200 text-sky-900"><strong>${s.nom}</strong> : ${t.betterElsewhere} produit(s) moins cher(s) ailleurs</div>`);
+      });
+
+      document.getElementById('dash-kpis').innerHTML = `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200"><p class="text-xs font-semibold text-slate-500 uppercase">Bons actifs</p><p class="text-2xl font-extrabold text-hma-navy mt-1">${activeBons}</p></div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200"><p class="text-xs font-semibold text-slate-500 uppercase">Total unités à commander</p><p class="text-2xl font-extrabold text-emerald-700 mt-1">${fmtNum(totalUnits)}</p></div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200"><p class="text-xs font-semibold text-slate-500 uppercase">Montant total estimé</p><p class="text-xl font-extrabold text-hma-navy mt-1">${fmtFCFA(totalAmount)}</p></div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border ${totalAlerts > 0 ? 'border-amber-300 bg-amber-50/40' : 'border-emerald-200'}"><p class="text-xs font-semibold text-slate-500 uppercase">Alertes (prix / qté / écart)</p><p class="text-2xl font-extrabold ${totalAlerts > 0 ? 'text-amber-600' : 'text-emerald-600'} mt-1">${totalAlerts}</p></div>
+      `;
+
+      document.getElementById('dash-alerts-list').innerHTML = alertItems.length ? alertItems.join('') : '<div class="p-3 rounded-lg bg-emerald-50 text-emerald-700 font-semibold">Aucune alerte bloquante détectée.</div>';
+
+      const ctx = document.getElementById('dashChart')?.getContext('2d');
+      if (ctx) {
+        if (dashChartInstance) dashChartInstance.destroy();
+        dashChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: chartLabels.length ? chartLabels : ['Aucune donnée'],
+            datasets: [{ label: 'Montant (FCFA)', data: chartValues.length ? chartValues : [0], backgroundColor: '#1D5B79', borderRadius: 6 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      const q = (document.getElementById('dash-sup-search')?.value || '').toLowerCase();
+      document.getElementById('dash-synth-body').innerHTML = state.suppliers
+        .filter(s => !q || s.nom.toLowerCase().includes(q))
+        .map((s, idx) => {
+          const t = getSupTotals(s);
+          let status = { label: 'Aucun article', cls: 'bg-slate-100 text-slate-600' };
+          if (t.lines > 0 && t.missingQty > 0) status = { label: 'Quantité manquante', cls: 'bg-amber-100 text-amber-800' };
+          else if (t.lines > 0) status = { label: 'À commander', cls: 'bg-emerald-100 text-emerald-800' };
+          return `
+            <tr onclick="openSupplierFromAnywhere('${s.id}')" class="hover:bg-slate-50 cursor-pointer transition">
+              <td class="px-3 py-3 text-center text-slate-400 font-medium">${idx + 1}</td>
+              <td class="px-4 py-3 font-bold text-hma-navy">${s.nom}</td>
+              <td class="px-3 py-3">${s.bonNum || '—'}</td>
+              <td class="px-3 py-3">${fmtDateFR(s.date)}</td>
+              <td class="px-3 py-3 text-right font-semibold">${t.lines}</td>
+              <td class="px-3 py-3 text-right font-bold text-hma-navy">${fmtFCFA(t.amount)}</td>
+              <td class="px-3 py-3 text-center"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${status.cls}">${status.label}</span></td>
+            </tr>
+          `;
+        }).join('');
+    }
+
+    /* 2. KITS CHIRURGICAUX (MESERMA) */
+    function renderKits() {
+      const s = state.kitSettings;
+      document.getElementById('kit-supplier').value = s.supplier;
+      document.getElementById('kit-date').value = s.date;
+      document.getElementById('kit-bon').value = s.bonNum;
+      document.getElementById('kit-ns').value = s.ns;
+      document.getElementById('kit-dl').value = s.dl;
+      document.getElementById('kit-ic').value = s.ic;
+      const nmax = (Number(s.ns) || 0) + (Number(s.dl) || 0) + (Number(s.ic) || 0);
+      document.getElementById('kit-nmax').textContent = nmax.toFixed(1) + ' mois';
+
+      const rows = state.kits.map(computeKit);
+      document.getElementById('kits-table-body').innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-2 py-2"><input type="text" value="${r.name.replace(/"/g,'&quot;')}" onchange="updateKitField('${r.id}','name',this.value)" class="w-full font-semibold text-hma-navy border border-transparent hover:border-slate-300 rounded px-1.5 py-1" /></td>
+          <td class="px-1 py-2"><input type="number" min="0" value="${r.sept}" oninput="updateKitField('${r.id}','sept',this.value)" class="w-full text-center border border-slate-200 rounded py-1" /></td>
+          <td class="px-1 py-2"><input type="number" min="0" value="${r.oct}" oninput="updateKitField('${r.id}','oct',this.value)" class="w-full text-center border border-slate-200 rounded py-1" /></td>
+          <td class="px-1 py-2"><input type="number" min="0" value="${r.nov}" oninput="updateKitField('${r.id}','nov',this.value)" class="w-full text-center border border-slate-200 rounded py-1" /></td>
+          <td class="px-2 py-2 text-right font-medium text-slate-600">${r.cmm.toFixed(1)}</td>
+          <td class="px-1 py-2"><input type="number" min="0" value="${r.sdu}" oninput="updateKitField('${r.id}','sdu',this.value)" class="w-full text-center font-bold border border-slate-200 rounded py-1" /></td>
+          <td class="px-2 py-2 text-right">${Math.ceil(r.target)}</td>
+          <td class="px-2 py-2 text-right text-slate-500">${r.sugg.toFixed(1)}</td>
+          <td class="px-2 py-2 text-right text-slate-500">${r.calc}</td>
+          <td class="px-1 py-2 bg-slate-50"><input type="number" min="0" placeholder="Auto" value="${r.adjusted === '' ? '' : r.adjusted}" oninput="updateKitField('${r.id}','adjusted',this.value)" class="w-full text-center border border-slate-300 rounded py-1 bg-white" /></td>
+          <td class="px-2 py-2 text-right font-extrabold text-emerald-700 bg-emerald-50/50">${r.qty}</td>
+          <td class="px-1 py-2"><input type="number" min="0" placeholder="—" value="${r.price === null ? '' : r.price}" oninput="updateKitField('${r.id}','price',this.value)" class="w-full text-right border border-slate-200 rounded px-1 py-1" /></td>
+          <td class="px-2 py-2 text-right font-semibold">${r.price !== null ? fmtNum(r.amount) : '—'}</td>
+          <td class="px-2 py-2 text-center"><input type="checkbox" ${r.print ? 'checked' : ''} onchange="updateKitField('${r.id}','print',this.checked)" class="w-4 h-4 accent-hma-slate cursor-pointer" /></td>
+          <td class="px-2 py-2 text-center">${r.alerts.length ? r.alerts.map(a => `<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">${a}</span>`).join('') : '<span class="text-emerald-600 font-semibold">OK</span>'}</td>
+          <td class="px-2 py-2 text-center"><button onclick="deleteKit('${r.id}')" class="text-slate-400 hover:text-rose-600 cursor-pointer">✕</button></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('kits-total-qty').textContent = fmtNum(rows.reduce((a, r) => a + r.qty, 0));
+      document.getElementById('kits-total-amount').textContent = fmtFCFA(rows.reduce((a, r) => a + r.amount, 0));
+      renderKitPrintSheet();
+    }
+
+    function updateKitSettings() {
+      const s = state.kitSettings;
+      s.supplier = document.getElementById('kit-supplier').value;
+      s.date = document.getElementById('kit-date').value;
+      s.bonNum = document.getElementById('kit-bon').value;
+      s.ns = Number(document.getElementById('kit-ns').value) || 0;
+      s.dl = Number(document.getElementById('kit-dl').value) || 0;
+      s.ic = Number(document.getElementById('kit-ic').value) || 0;
+      saveState();
+      renderKits();
+    }
+
+    function updateKitField(id, field, val) {
+      const k = state.kits.find(x => x.id === id);
+      if (!k) return;
+      if (field === 'print') k.print = !!val;
+      else if (field === 'name') k.name = val;
+      else if (field === 'adjusted' || field === 'price') k[field] = val === '' ? (field === 'price' ? null : '') : Math.max(0, Number(val));
+      else k[field] = val === '' ? 0 : Math.max(0, Number(val));
+      saveState();
+      renderKits();
+    }
+
+    function addKitProduct() {
+      state.kits.push({ id: 'k_' + Date.now(), name: 'NOUVEAU KIT / PRODUIT', sept: 0, oct: 0, nov: 0, sdu: 0, adjusted: '', price: null, print: true });
+      saveState(); renderKits(); showToast('Kit / produit ajouté.');
+    }
+    function deleteKit(id) { state.kits = state.kits.filter(x => x.id !== id); saveState(); renderKits(); }
+
+    function renderKitPrintSheet() {
+      const s = state.kitSettings;
+      const withCosts = document.getElementById('kit-print-costs')?.checked;
+      const list = state.kits.map(computeKit).filter(r => r.print);
+      const totalQty = list.reduce((a, r) => a + r.qty, 0);
+      const totalAmt = list.reduce((a, r) => a + r.amount, 0);
+      document.getElementById('kit-print-area').innerHTML = `
+        <div class="border-b-2 border-hma-navy pb-4 mb-5 flex justify-between items-start gap-4">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">HÔPITAL MILITAIRE D'ABIDJAN (HMA) - PHARMACIE</p>
+            <h3 class="text-lg font-extrabold text-hma-navy mt-0.5">${withCosts ? 'BON DE COMMANDE (AVEC COÛTS)' : 'BON DE COMMANDE'}</h3>
+            <p class="text-xs text-slate-600">Fournisseur : <strong>${s.supplier}</strong></p>
+          </div>
+          <div class="text-right text-xs">
+            <p>Date : <strong>${fmtDateFR(s.date)}</strong></p>
+            <p>N° Bon : <strong>${s.bonNum || 'ND'}</strong></p>
+          </div>
+        </div>
+        <table class="w-full border-collapse text-xs mb-5">
+          <thead>
+            <tr class="bg-hma-navy text-white">
+              <th class="border border-hma-navy px-2.5 py-2 w-10 text-center">N°</th>
+              <th class="border border-hma-navy px-3 py-2 text-left">Désignation</th>
+              <th class="border border-hma-navy px-2.5 py-2 text-right w-20">Quantité</th>
+              ${withCosts ? '<th class="border border-hma-navy px-2.5 py-2 text-right w-28">Prix Unit.</th><th class="border border-hma-navy px-2.5 py-2 text-right w-32">Montant</th>' : ''}
+            </tr>
+          </thead>
+          <tbody>
+            ${list.length ? list.map((r, i) => `
+              <tr>
+                <td class="border border-slate-300 px-2.5 py-2 text-center">${i + 1}</td>
+                <td class="border border-slate-300 px-3 py-2 font-semibold">${r.name}</td>
+                <td class="border border-slate-300 px-2.5 py-2 text-right font-bold">${fmtNum(r.qty)}</td>
+                ${withCosts ? `<td class="border border-slate-300 px-2.5 py-2 text-right">${r.price !== null ? fmtNum(r.price) : '—'}</td><td class="border border-slate-300 px-2.5 py-2 text-right font-semibold">${r.price !== null ? fmtNum(r.amount) : '—'}</td>` : ''}
+              </tr>
+            `).join('') : `<tr><td colspan="${withCosts ? 5 : 3}" class="border border-slate-300 px-3 py-6 text-center text-slate-400">Aucun article coché « Imprimer sur le bon ? ».</td></tr>`}
+          </tbody>
+          <tfoot>
+            <tr class="bg-slate-100 font-bold text-hma-navy">
+              <td colspan="2" class="border border-slate-300 px-3 py-2 text-right uppercase">Total Général</td>
+              <td class="border border-slate-300 px-2.5 py-2 text-right">${fmtNum(totalQty)}</td>
+              ${withCosts ? `<td class="border border-slate-300 px-2.5 py-2 text-right">—</td><td class="border border-slate-300 px-2.5 py-2 text-right">${fmtFCFA(totalAmt)}</td>` : ''}
+            </tr>
+          </tfoot>
+        </table>
+        ${withCosts ? `<div class="mb-6 p-3 rounded-xl bg-hma-light border border-slate-200 text-xs page-break-inside-avoid"><strong>Arrêté à la somme de :</strong> <span class="italic">${numberToFrenchWords(totalAmt)} francs CFA (${fmtFCFA(totalAmt)})</span>.</div>` : ''}
+        <div class="grid grid-cols-2 gap-8 mt-8 page-break-inside-avoid text-xs text-center">
+          <div><p class="font-bold text-hma-navy underline">Le Préparateur / Gestionnaire</p><div class="h-14"></div></div>
+          <div><p class="font-bold text-hma-navy underline">Le Pharmacien Chef</p><div class="h-14"></div></div>
+        </div>
+      `;
+    }
+
+    function archiveKitsPO() {
+      const list = state.kits.map(computeKit).filter(r => r.print && r.qty > 0);
+      if (!list.length) return showToast('Aucun article à archiver.');
+      state.history.unshift({
+        id: 'h_' + Date.now(), date: state.kitSettings.date, bonNum: state.kitSettings.bonNum || 'ND',
+        supplier: state.kitSettings.supplier + ' (Kits)', count: list.length,
+        units: list.reduce((a, r) => a + r.qty, 0), amount: list.reduce((a, r) => a + r.amount, 0),
+        items: list.map(r => ({ produit: r.name, quantite: r.qty, prix: r.price || 0 }))
+      });
+      saveState(); showToast('Bon MESERMA archivé !'); switchTab('history');
+    }
+
+    /* 3. BONS FOURNISSEURS */
+    function getActiveSup() { return state.suppliers.find(s => s.id === state.activeSupplierId) || state.suppliers[0]; }
+    function selectSupplier(id) { state.activeSupplierId = id; saveState(); renderSuppliers(); }
+    function openSupplierFromAnywhere(id) { state.activeSupplierId = id; saveState(); switchTab('suppliers'); }
+    function navSupplier(dir) {
+      const idx = state.suppliers.findIndex(s => s.id === state.activeSupplierId);
+      const next = (idx + dir + state.suppliers.length) % state.suppliers.length;
+      selectSupplier(state.suppliers[next].id);
+    }
+
+    function renderSuppliers() {
+      const sup = getActiveSup();
+      const sel = document.getElementById('sup-select');
+      sel.innerHTML = state.suppliers.map(s => `<option value="${s.id}" ${s.id === sup.id ? 'selected' : ''}>${s.nom} (${(s.lines || []).length} art.)</option>`).join('');
+      document.getElementById('sup-date').value = sup.date || '2026-12-17';
+      document.getElementById('sup-bon').value = sup.bonNum || '';
+      document.getElementById('sup-with-costs').checked = !!sup.avecCouts;
+
+      const counts = {};
+      (sup.lines || []).forEach(l => { const k = norm(l.produit); if (k) counts[k] = (counts[k] || 0) + 1; });
+      const dlOpts = (sup.catalog || []).map(c => `<option value="${c.produit.replace(/"/g,'&quot;')}"></option>`).join('');
+
+      document.getElementById('sup-lines-body').innerHTML = (sup.lines || []).map((l, idx) => {
+        const p = getSupPrice(sup, l.produit);
+        const q = l.quantite === null || l.quantite === '' || l.quantite === undefined ? null : Number(l.quantite);
+        const isDupe = counts[norm(l.produit)] > 1;
+        const isNoQty = q === null || q <= 0;
+        const isNoPrice = p === null;
+        const offers = getAllOffers(l.produit);
+        let bestBadge = '<span class="text-slate-400">—</span>';
+        if (offers.length === 1) bestBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700">Seul fournisseur</span>';
+        else if (offers.length > 1 && p !== null) {
+          if (p <= offers[0].prix) bestBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">✔ Le moins cher</span>';
+          else bestBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">${offers[0].supplier}: ${fmtNum(offers[0].prix)}</span>`;
+        }
+        const rowCls = isDupe ? 'bg-rose-50' : isNoQty ? 'bg-amber-50' : isNoPrice ? 'bg-slate-50/80' : '';
+        return `
+          <tr class="${rowCls}">
+            <td class="px-2 py-2 text-center text-slate-400">${idx + 1}</td>
+            <td class="px-2 py-2">
+              <input list="dl-sup" type="text" value="${(l.produit || '').replace(/"/g,'&quot;')}" onchange="updateSupLine(${idx},'produit',this.value)" class="w-full border border-slate-300 rounded px-2 py-1 font-medium text-hma-navy" />
+              <datalist id="dl-sup">${dlOpts}</datalist>
+            </td>
+            <td class="px-2 py-2"><input type="number" min="0" value="${q ?? ''}" oninput="updateSupLine(${idx},'quantite',this.value)" class="w-full text-center border ${isNoQty ? 'border-amber-500 bg-amber-50' : 'border-slate-300'} rounded px-2 py-1 font-bold" /></td>
+            <td class="px-3 py-2 text-right font-medium">${p !== null ? fmtNum(p) : '<span class="text-slate-400">N/R</span>'}</td>
+            <td class="px-3 py-2 text-right font-bold text-hma-navy">${p !== null && q ? fmtNum(p * q) : '—'}</td>
+            <td class="px-3 py-2 text-center">${bestBadge}</td>
+            <td class="px-2 py-2 text-center"><button onclick="removeSupLine(${idx})" class="text-slate-400 hover:text-rose-600 cursor-pointer">✕</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      const t = getSupTotals(sup);
+      document.getElementById('sup-total-qty').textContent = fmtNum(t.units);
+      document.getElementById('sup-total-amount').textContent = fmtFCFA(t.amount);
+
+      const withCost = !!sup.avecCouts;
+      document.getElementById('sup-print-area').innerHTML = `
+        <div class="border-b-2 border-hma-navy pb-4 mb-5 flex justify-between items-start gap-4">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">HÔPITAL MILITAIRE D'ABIDJAN (HMA) - PHARMACIE</p>
+            <h3 class="text-lg font-extrabold text-hma-navy mt-0.5">${withCost ? 'BON DE COMMANDE (AVEC COÛTS)' : 'BON DE COMMANDE'}</h3>
+            <p class="text-xs text-slate-600">Fournisseur : <strong>${sup.nom}</strong></p>
+          </div>
+          <div class="text-right text-xs">
+            <p>Date : <strong>${fmtDateFR(sup.date)}</strong></p>
+            <p>N° Bon : <strong>${sup.bonNum || 'ND'}</strong></p>
+          </div>
+        </div>
+        <table class="w-full border-collapse text-xs mb-5">
+          <thead>
+            <tr class="bg-hma-navy text-white">
+              <th class="border border-hma-navy px-2.5 py-2 w-10 text-center">N°</th>
+              <th class="border border-hma-navy px-3 py-2 text-left">Désignation</th>
+              <th class="border border-hma-navy px-2.5 py-2 text-right w-20">Quantité</th>
+              ${withCost ? '<th class="border border-hma-navy px-2.5 py-2 text-right w-28">Prix Unit.</th><th class="border border-hma-navy px-2.5 py-2 text-right w-32">Montant</th>' : ''}
+            </tr>
+          </thead>
+          <tbody>
+            ${(sup.lines || []).length ? sup.lines.map((l, i) => {
+              const p = getSupPrice(sup, l.produit); const q = Number(l.quantite) || 0;
+              return `<tr>
+                <td class="border border-slate-300 px-2.5 py-2 text-center">${i + 1}</td>
+                <td class="border border-slate-300 px-3 py-2 font-medium">${l.produit || '—'}</td>
+                <td class="border border-slate-300 px-2.5 py-2 text-right font-bold">${q || '—'}</td>
+                ${withCost ? `<td class="border border-slate-300 px-2.5 py-2 text-right">${p !== null ? fmtNum(p) : '—'}</td><td class="border border-slate-300 px-2.5 py-2 text-right font-semibold">${p !== null ? fmtNum(p * q) : '—'}</td>` : ''}
+              </tr>`;
+            }).join('') : `<tr><td colspan="${withCost ? 5 : 3}" class="border border-slate-300 px-3 py-6 text-center text-slate-400">Aucune ligne commandée.</td></tr>`}
+          </tbody>
+          <tfoot>
+            <tr class="bg-slate-100 font-bold text-hma-navy">
+              <td colspan="2" class="border border-slate-300 px-3 py-2 text-right uppercase">Total Général</td>
+              <td class="border border-slate-300 px-2.5 py-2 text-right">${fmtNum(t.units)}</td>
+              ${withCost ? `<td class="border border-slate-300 px-2.5 py-2 text-right">—</td><td class="border border-slate-300 px-2.5 py-2 text-right">${fmtFCFA(t.amount)}</td>` : ''}
+            </tr>
+          </tfoot>
+        </table>
+        ${withCost ? `<div class="mb-6 p-3 rounded-xl bg-hma-light border border-slate-200 text-xs page-break-inside-avoid"><strong>Arrêté à la somme de :</strong> <span class="italic">${numberToFrenchWords(t.amount)} francs CFA (${fmtFCFA(t.amount)})</span>.</div>` : ''}
+        <div class="grid grid-cols-2 gap-8 mt-8 page-break-inside-avoid text-xs text-center">
+          <div><p class="font-bold text-hma-navy underline">Le Préparateur</p><div class="h-14"></div></div>
+          <div><p class="font-bold text-hma-navy underline">Le Pharmacien Chef</p><div class="h-14"></div></div>
+        </div>
+      `;
+    }
+
+    function updateSupplierMeta() {
+      const sup = getActiveSup();
+      sup.date = document.getElementById('sup-date').value;
+      sup.bonNum = document.getElementById('sup-bon').value;
+      sup.avecCouts = document.getElementById('sup-with-costs').checked;
+      saveState(); renderSuppliers();
+    }
+    function addSupplierLine() {
+      const sup = getActiveSup();
+      sup.lines.push({ produit: sup.catalog[0]?.produit || '', quantite: 1 });
+      saveState(); renderSuppliers();
+    }
+    function updateSupLine(idx, field, val) {
+      const sup = getActiveSup();
+      sup.lines[idx][field] = field === 'quantite' ? (val === '' ? null : Math.max(0, Number(val))) : val;
+      saveState(); renderSuppliers();
+    }
+    function removeSupLine(idx) { const sup = getActiveSup(); sup.lines.splice(idx, 1); saveState(); renderSuppliers(); }
+    function clearSupplierLines() { const sup = getActiveSup(); sup.lines = []; saveState(); renderSuppliers(); showToast('Bon vidé.'); }
+    function archiveActiveSupplierPO() {
+      const sup = getActiveSup();
+      if (!sup.lines.length) return showToast('Bon vide, rien à archiver.');
+      const t = getSupTotals(sup);
+      state.history.unshift({
+        id: 'h_' + Date.now(), date: sup.date, bonNum: sup.bonNum || 'ND', supplier: sup.nom,
+        count: t.lines, units: t.units, amount: t.amount,
+        items: sup.lines.map(l => ({ produit: l.produit, quantite: l.quantite || 0, prix: getSupPrice(sup, l.produit) || 0 }))
+      });
+      saveState(); showToast(`Bon ${sup.nom} archivé !`); switchTab('history');
+    }
+
+    /* 4. RECHERCHE PRODUITS */
+    function renderSearch() {
+      const q = (document.getElementById('global-search-input')?.value || '').toLowerCase().trim();
+      const rows = [];
+      state.kits.forEach(k => {
+        if (!q || k.name.toLowerCase().includes(q) || 'meserma'.includes(q)) {
+          rows.push({ prod: k.name, sup: state.kitSettings.supplier, prix: k.price, action: `switchTab('kits')`, badge: 'Kits' });
+        }
+      });
+      state.suppliers.forEach(s => {
+        (s.catalog || []).forEach(c => {
+          if (!q || c.produit.toLowerCase().includes(q) || s.nom.toLowerCase().includes(q)) {
+            const offers = getAllOffers(c.produit);
+            const isBest = c.prix && offers.length > 0 && c.prix <= offers[0].prix;
+            rows.push({ prod: c.produit, sup: s.nom, prix: c.prix, action: `openSupplierFromAnywhere('${s.id}')`, badge: offers.length > 1 ? (isBest ? '✔ Meilleur' : 'Comparé') : 'Unique' });
+          }
+        });
+      });
+      document.getElementById('global-search-body').innerHTML = rows.slice(0, 150).map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2.5 font-semibold text-hma-navy">${r.prod}</td>
+          <td class="px-4 py-2.5">${r.sup}</td>
+          <td class="px-3 py-2.5 text-right font-bold">${r.prix ? fmtFCFA(r.prix) : '<span class="text-slate-400">N/R</span>'}</td>
+          <td class="px-3 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.badge.includes('Meilleur') ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${r.badge}</span></td>
+          <td class="px-4 py-2.5 text-center"><button onclick="${r.action}" class="text-sky-700 hover:underline font-semibold cursor-pointer">Ouvrir le bon</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Aucun résultat.</td></tr>';
+    }
+
+    /* 5. COMPARATEUR */
+    function renderCompare() {
+      const q = (document.getElementById('compare-filter-input')?.value || '').toLowerCase().trim();
+      const map = new Map();
+      state.suppliers.forEach(s => {
+        (s.catalog || []).forEach(c => {
+          const k = norm(c.produit);
+          if (!k || c.prix === null || c.prix === undefined || c.prix <= 0) return;
+          if (!map.has(k)) map.set(k, { label: c.produit, offers: [] });
+          map.get(k).offers.push({ supplier: s.nom, prix: Number(c.prix) });
+        });
+      });
+      const list = Array.from(map.values()).filter(x => x.offers.length >= 2 && (!q || x.label.toLowerCase().includes(q)));
+      document.getElementById('compare-body').innerHTML = list.map(x => {
+        x.offers.sort((a, b) => a.prix - b.prix);
+        const min = x.offers[0], max = x.offers[x.offers.length - 1];
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-bold text-hma-navy">${x.label}</td>
+            <td class="px-2 py-3 text-center font-semibold">${x.offers.length}</td>
+            <td class="px-3 py-3 font-semibold text-emerald-700">${min.supplier}</td>
+            <td class="px-3 py-3 text-right font-bold text-emerald-700">${fmtNum(min.prix)}</td>
+            <td class="px-3 py-3 text-right text-rose-600">${fmtNum(max.prix)}</td>
+            <td class="px-3 py-3 text-right font-bold text-sky-700">${fmtNum(max.prix - min.prix)}</td>
+            <td class="px-4 py-3"><div class="flex flex-wrap gap-1">${x.offers.map(o => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${o.prix === min.prix ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}">${o.supplier}: ${fmtNum(o.prix)}</span>`).join('')}</div></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Aucun produit comparé.</td></tr>';
+    }
+
+    /* 6. BASE PRIX */
+    function renderPricesTab() {
+      const sel = document.getElementById('price-sup-select');
+      const cur = sel.value || state.suppliers[0].id;
+      sel.innerHTML = state.suppliers.map(s => `<option value="${s.id}" ${s.id === cur ? 'selected' : ''}>${s.nom}</option>`).join('');
+      const sup = state.suppliers.find(s => s.id === sel.value) || state.suppliers[0];
+      document.getElementById('price-table-body').innerHTML = (sup.catalog || []).map((c, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2 font-medium text-hma-navy">${c.produit}</td>
+          <td class="px-3 py-2 text-right"><input type="number" min="0" value="${c.prix ?? ''}" onchange="updateCatalogPrice('${sup.id}',${idx},this.value)" class="w-32 text-right border border-slate-300 rounded px-2 py-1 font-bold" /></td>
+          <td class="px-3 py-2 text-center"><button onclick="removeCatalogItem('${sup.id}',${idx})" class="text-slate-400 hover:text-rose-600 cursor-pointer">✕</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="3" class="px-4 py-6 text-center text-slate-400">Catalogue vide.</td></tr>';
+    }
+    function updateCatalogPrice(id, idx, val) {
+      const sup = state.suppliers.find(s => s.id === id);
+      sup.catalog[idx].prix = val === '' ? null : Math.max(0, Number(val));
+      saveState(); showToast('Prix mis à jour.');
+    }
+    function removeCatalogItem(id, idx) {
+      const sup = state.suppliers.find(s => s.id === id);
+      sup.catalog.splice(idx, 1); saveState(); renderPricesTab();
+    }
+    function openAddCatalogModal() {
+      const id = document.getElementById('price-sup-select').value;
+      openModal('Ajouter un produit au catalogue', `<div class="space-y-3 text-xs"><div><label class="block font-semibold mb-1">Désignation</label><input id="m-p-name" class="w-full border rounded-lg px-3 py-2" /></div><div><label class="block font-semibold mb-1">Prix (FCFA)</label><input id="m-p-price" type="number" class="w-full border rounded-lg px-3 py-2" /></div></div>`, `<button onclick="closeModal()" class="px-3 py-1.5 text-xs rounded-lg border bg-white">Annuler</button><button onclick="confirmAddCatalog('${id}')" class="px-3 py-1.5 text-xs rounded-lg bg-hma-navy text-white font-semibold">Ajouter</button>`);
+    }
+    function confirmAddCatalog(id) {
+      const name = document.getElementById('m-p-name').value.trim();
+      const price = document.getElementById('m-p-price').value;
+      if (!name) return;
+      state.suppliers.find(s => s.id === id).catalog.push({ produit: name, prix: price === '' ? null : Number(price) });
+      saveState(); closeModal(); renderPricesTab(); showToast('Produit ajouté.');
+    }
+    function openRenameSupplierModal() {
+      const id = document.getElementById('price-sup-select').value;
+      const sup = state.suppliers.find(s => s.id === id);
+      openModal('Renommer le fournisseur', `<input id="m-s-name" value="${sup.nom.replace(/"/g,'&quot;')}" class="w-full border rounded-lg px-3 py-2 text-sm" />`, `<button onclick="closeModal()" class="px-3 py-1.5 text-xs rounded-lg border bg-white">Annuler</button><button onclick="confirmRenameSup('${id}')" class="px-3 py-1.5 text-xs rounded-lg bg-hma-navy text-white font-semibold">Enregistrer</button>`);
+    }
+    function confirmRenameSup(id) {
+      const val = document.getElementById('m-s-name').value.trim();
+      if (!val) return;
+      state.suppliers.find(s => s.id === id).nom = val;
+      saveState(); closeModal(); renderPricesTab(); showToast('Fournisseur renommé.');
+    }
+
+    /* 7. HISTORIQUE & SAUVEGARDES */
+    function renderHistory() {
+      document.getElementById('history-count').textContent = state.history.length;
+      document.getElementById('history-body').innerHTML = state.history.map(h => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3">${fmtDateFR(h.date)}</td>
+          <td class="px-4 py-3 font-bold text-hma-navy">${h.bonNum}</td>
+          <td class="px-4 py-3">${h.supplier}</td>
+          <td class="px-3 py-3 text-right">${h.count}</td>
+          <td class="px-3 py-3 text-right font-semibold">${fmtNum(h.units)}</td>
+          <td class="px-3 py-3 text-right font-bold text-emerald-700">${fmtFCFA(h.amount)}</td>
+          <td class="px-4 py-3 text-center"><button onclick="deleteHistory('${h.id}')" class="text-rose-600 hover:underline cursor-pointer">Supprimer</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Aucun bon archivé.</td></tr>';
+    }
+    function deleteHistory(id) { state.history = state.history.filter(h => h.id !== id); saveState(); renderHistory(); }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `Pharmacie_HMA_${new Date().toISOString().split('T')[0]}.json`; a.click();
+    }
+    function importJSON(ev) {
+      const file = ev.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.kits && data.suppliers) { state = data; saveState(); switchTab('dashboard'); showToast('Sauvegarde importée !'); }
+          else showToast('Fichier invalide.');
+        } catch { showToast('Erreur de lecture JSON.'); }
+      };
+      r.readAsText(file);
+    }
+    function exportCSV() {
+      const lines = ['Type;Fournisseur;N° Bon;Date;Nb Articles;Unités;Montant (FCFA)'];
+      state.suppliers.forEach(s => { const t = getSupTotals(s); lines.push(`En cours;"${s.nom}";"${s.bonNum}";${s.date};${t.lines};${t.units};${t.amount}`); });
+      state.history.forEach(h => { lines.push(`Archive;"${h.supplier}";"${h.bonNum}";${h.date};${h.count};${h.units};${h.amount}`); });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `HMA_Synthese_Historique_${new Date().toISOString().split('T')[0]}.csv`; a.click();
+    }
+    function confirmResetModal() {
+      openModal('Réinitialiser', '<p>Restaurer toutes les données d\'origine (Kits + 20 fournisseurs) ?</p>', `<button onclick="closeModal()" class="px-3 py-1.5 text-xs rounded-lg border bg-white">Annuler</button><button onclick="state=JSON.parse(JSON.stringify(DEFAULT_STATE));saveState();closeModal();switchTab('dashboard');showToast('Données réinitialisées.');" class="px-3 py-1.5 text-xs rounded-lg bg-rose-600 text-white font-semibold">Réinitialiser</button>`);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => switchTab('dashboard'));
+  </script>
+</body>
+</html>
