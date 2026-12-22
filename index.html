@@ -12,7 +12,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Supabase JS v2 CDN -->
+  <!-- Supabase JS v2 SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
@@ -69,15 +69,15 @@
           </div>
         </div>
         <div class="flex items-center flex-wrap gap-2">
-          <span id="save-badge" class="inline-flex items-center gap-1.5 text-xs bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-1 rounded-full">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span id="save-badge-text">Sauvegardé automatiquement</span>
+          <span id="save-badge" class="inline-flex items-center gap-1.5 text-xs bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-1 rounded-full transition-colors">
+            <span id="save-badge-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="save-badge-text">Initialisation...</span>
           </span>
-          <button onclick="manualCloudSync()" class="text-xs bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3 py-1 rounded-full font-semibold cursor-pointer transition">
-            ↻ Synchro Cloud
-          </button>
-          <button onclick="openSupabaseModal()" class="text-xs bg-hma-slate hover:bg-sky-700 text-white border border-white/20 px-3 py-1 rounded-full font-semibold cursor-pointer transition">
-            ⚙ Config Supabase
+          <button onclick="openSyncModal()" title="Synchronisation Supabase & Aide SQL" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 px-2.5 py-1 rounded-full transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Sync Cloud</span>
           </button>
         </div>
       </div>
@@ -98,7 +98,9 @@
   <!-- CONTENU PRINCIPAL -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-    <!-- 1. TABLEAU DE BORD & SYNTHÈSE -->
+    <!-- ========================================================= -->
+    <!-- 1. TABLEAU DE BORD & SYNTHÈSE                             -->
+    <!-- ========================================================= -->
     <section id="tab-dashboard" class="tab-content space-y-6">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="dash-kpis"></div>
 
@@ -124,6 +126,7 @@
         </div>
       </div>
 
+      <!-- Tableau de synthèse imprimable des 20 fournisseurs -->
       <div class="print-container bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -154,8 +157,11 @@
       </div>
     </section>
 
-    <!-- 2. KITS CHIRURGICAUX (MESERMA) -->
+    <!-- ========================================================= -->
+    <!-- 2. KITS CHIRURGICAUX (MESERMA)                            -->
+    <!-- ========================================================= -->
     <section id="tab-kits" class="tab-content hidden space-y-5">
+      <!-- Paramètres modifiables -->
       <div class="no-print bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
           <div>
@@ -198,6 +204,7 @@
         </div>
       </div>
 
+      <!-- Tableau de saisie & calcul -->
       <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
@@ -235,6 +242,7 @@
         </div>
       </div>
 
+      <!-- Zone de prévisualisation & impression du bon MESERMA -->
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
         <div class="no-print flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div class="flex items-center gap-3">
@@ -250,7 +258,9 @@
       </div>
     </section>
 
-    <!-- 3. BONS FOURNISSEURS (20 FOURNISSEURS) -->
+    <!-- ========================================================= -->
+    <!-- 3. BONS FOURNISSEURS (20 FOURNISSEURS)                    -->
+    <!-- ========================================================= -->
     <section id="tab-suppliers" class="tab-content hidden space-y-5">
       <div class="no-print bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-col md:flex-row md:items-end gap-3">
@@ -314,10 +324,13 @@
         </div>
       </div>
 
+      <!-- Zone d'impression A4 propre du bon fournisseur -->
       <div id="sup-print-area" class="print-container bg-white max-w-4xl mx-auto p-8 sm:p-10 rounded-2xl shadow-md border border-slate-200"></div>
     </section>
 
-    <!-- 4. RECHERCHE PRODUITS -->
+    <!-- ========================================================= -->
+    <!-- 4. RECHERCHE PRODUITS (« QUI LIVRE ? »)                   -->
+    <!-- ========================================================= -->
     <section id="tab-search" class="tab-content hidden space-y-5">
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
@@ -344,7 +357,9 @@
       </div>
     </section>
 
-    <!-- 5. COMPARATEUR DE PRIX -->
+    <!-- ========================================================= -->
+    <!-- 5. COMPARATEUR DE PRIX                                    -->
+    <!-- ========================================================= -->
     <section id="tab-compare" class="tab-content hidden space-y-5">
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
@@ -373,7 +388,9 @@
       </div>
     </section>
 
-    <!-- 6. BASE DE PRIX & FOURNISSEURS -->
+    <!-- ========================================================= -->
+    <!-- 6. BASE DE PRIX & FOURNISSEURS                            -->
+    <!-- ========================================================= -->
     <section id="tab-prices" class="tab-content hidden space-y-5">
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
@@ -401,11 +418,30 @@
       </div>
     </section>
 
-    <!-- 7. HISTORIQUE & SAUVEGARDES -->
+    <!-- ========================================================= -->
+    <!-- 7. HISTORIQUE & SAUVEGARDES                               -->
+    <!-- ========================================================= -->
     <section id="tab-history" class="tab-content hidden space-y-6">
+      <!-- Encart discret Connexion Base de Données Supabase -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span id="supa-panel-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <h2 class="text-sm font-bold text-hma-navy">Connexion Base de Données Supabase</h2>
+            <span id="supa-panel-status" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Vérification...</span>
+          </div>
+          <p class="text-xs text-slate-500 font-mono break-all">https://kzlrekyhipwtrqtpowez.supabase.co • Table : <strong>app_state</strong> (id: <span class="font-semibold">hma_main_state</span>)</p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button onclick="pushToSupabase(true)" class="bg-hma-navy hover:bg-hma-slate text-white text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">Envoyer vers Supabase</button>
+          <button onclick="pullFromSupabase(true)" class="bg-hma-light hover:bg-slate-200 text-hma-navy border border-slate-300 text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">Recharger depuis Supabase</button>
+          <button onclick="openSyncModal()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">Aide SQL</button>
+        </div>
+      </div>
+
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
         <h2 class="text-base font-bold text-hma-navy mb-1">Sauvegardes & Exports de données</h2>
-        <p class="text-xs text-slate-500 mb-4">Cache local automatique (localStorage) + synchronisation Supabase Cloud.</p>
+        <p class="text-xs text-slate-500 mb-4">Toutes vos données sont sauvegardées automatiquement dans ce navigateur (localStorage) et synchronisées avec Supabase.</p>
         <div class="flex flex-wrap gap-3">
           <button onclick="exportJSON()" class="bg-hma-navy hover:bg-hma-slate text-white text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer">Exporter JSON complet</button>
           <label class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer">
@@ -463,14 +499,40 @@
 
   <script>
     const STORAGE_KEY = 'pharmacie_hma_integree_v1';
-    const SB_CONFIG_KEY = 'pharmacie_hma_supabase_cfg_v1';
 
-    // Optionnel : pré-remplir ici, sinon renseigner via le bouton "⚙ Config Supabase"
-    const DEFAULT_SB_CONFIG = {
-      url: '',
-      anonKey: '',
-      stateId: 'default'
-    };
+    /* ========================================================= */
+    /* CONFIGURATION SUPABASE                                    */
+    /* ========================================================= */
+    const SUPABASE_URL = 'https://kzlrekyhipwtrqtpowez.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_MIqx9uzUd3s68Y_MOKzUHA_lJty5TqW';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const STATE_ROW_ID = 'hma_main_state';
+
+    let syncTimer = null;
+    let currentTab = 'dashboard';
+    let supabaseStatus = { mode: 'init', text: 'Initialisation...' };
+
+    const SQL_SETUP_SCRIPT = `-- Exécutez cette requête dans l'éditeur SQL de votre projet Supabase
+create table if not exists public.app_state (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+-- Autoriser la lecture et l'écriture avec la clé publique (anon)
+alter table public.app_state enable row level security;
+
+create policy "Lecture publique app_state"
+  on public.app_state for select
+  using (true);
+
+create policy "Insertion publique app_state"
+  on public.app_state for insert
+  with check (true);
+
+create policy "Mise à jour publique app_state"
+  on public.app_state for update
+  using (true);`;
 
     const DEFAULT_STATE = {
       kitSettings: { supplier: 'MESERMA', date: '2026-12-14', bonNum: 'ND', ns: 0.5, dl: 0.5, ic: 1 },
@@ -515,7 +577,7 @@
             { produit: 'FIL RESORBABLE N°2/0 BOUT ROND B/12', quantite: 4 }, { produit: 'FIL RESORBABLE N°2 BOUT ROND B/12', quantite: 3 },
             { produit: 'CHARLOTTES p/100', quantite: 2 }, { produit: 'FIL NYLON N 0 P/12', quantite: 3 },
             { produit: 'FIL NYLON N°3/0 B/12', quantite: 4 }, { produit: 'FIL RESORBABLE N°0 BOUT ROND B/12', quantite: 3 },
-            { produit: 'LAME BISTOURI N 23 p/100', quantite: 3 }, { produit: 'FIL RESORBABLE N°3/0 B/12', quantite: 3 },
+            { produit: 'LAME BISTOURI N 23 p/100', quantite: 3 }, { produit: 'FIL RESORBABLE N°3/0 BOUT ROND B/12', quantite: 3 },
             { produit: 'EPICRANIEN P/100', quantite: 1 }, { produit: 'COTON CHIR LOHM PLIE LPPR/1KG', quantite: 20 }
           ]
         },
@@ -708,47 +770,41 @@
       history: []
     };
 
-    let sbConfig = loadSupabaseConfig();
-    let sbClient = buildSupabaseClient(sbConfig);
     let state = loadState();
     let dashChartInstance = null;
-    let cloudSyncTimer = null;
-    let isSyncingCloud = false;
 
-    function loadSupabaseConfig() {
-      try {
-        const raw = localStorage.getItem(SB_CONFIG_KEY);
-        if (raw) return { ...DEFAULT_SB_CONFIG, ...JSON.parse(raw) };
-      } catch (e) { console.error(e); }
-      return { ...DEFAULT_SB_CONFIG };
+    function getTimeHHMM() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
 
-    function buildSupabaseClient(cfg) {
-      if (cfg && cfg.url && cfg.anonKey && window.supabase) {
-        try {
-          return window.supabase.createClient(cfg.url.trim(), cfg.anonKey.trim());
-        } catch (e) {
-          console.error('Erreur initialisation Supabase:', e);
+    function updateBadgeUI(mode, text) {
+      supabaseStatus = { mode, text };
+      const badge = document.getElementById('save-badge');
+      const dot = document.getElementById('save-badge-dot');
+      const label = document.getElementById('save-badge-text');
+      if (badge && dot && label) {
+        label.textContent = text;
+        badge.className = 'inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full transition-colors border ';
+        dot.className = 'w-2 h-2 rounded-full ';
+        if (mode === 'synced') {
+          badge.className += 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30';
+          dot.className += 'bg-emerald-400';
+        } else if (mode === 'syncing') {
+          badge.className += 'bg-sky-500/20 text-sky-200 border-sky-400/30';
+          dot.className += 'bg-sky-400 animate-pulse';
+        } else {
+          badge.className += 'bg-amber-500/20 text-amber-200 border-amber-400/30';
+          dot.className += 'bg-amber-400';
         }
       }
-      return null;
-    }
-
-    function setSaveBadge(text, mode = 'ok') {
-      const badge = document.getElementById('save-badge');
-      const label = document.getElementById('save-badge-text');
-      if (label) label.textContent = text;
-      if (!badge) return;
-      const cls = mode === 'sync'
-        ? 'bg-sky-500/20 text-sky-200 border-sky-400/30'
-        : mode === 'warn'
-        ? 'bg-amber-500/20 text-amber-200 border-amber-400/30'
-        : 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30';
-      badge.className = `inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border ${cls}`;
-    }
-
-    function isValidState(parsed) {
-      return Boolean(parsed && Array.isArray(parsed.kits) && Array.isArray(parsed.suppliers));
+      const pDot = document.getElementById('supa-panel-dot');
+      const pStatus = document.getElementById('supa-panel-status');
+      if (pDot && pStatus) {
+        pStatus.textContent = text;
+        pDot.className = 'w-2.5 h-2.5 rounded-full ' + (mode === 'synced' ? 'bg-emerald-500' : mode === 'syncing' ? 'bg-sky-500 animate-pulse' : 'bg-amber-500');
+        pStatus.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full ' + (mode === 'synced' ? 'bg-emerald-100 text-emerald-800' : mode === 'syncing' ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800');
+      }
     }
 
     function loadState() {
@@ -756,142 +812,109 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (isValidState(parsed)) return parsed;
+          if (parsed && parsed.kits && parsed.suppliers) return parsed;
         }
       } catch (e) { console.error(e); }
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
-    function saveState() {
+    function saveLocalOnly() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        const d = new Date();
-        const hh = String(d.getHours()).padStart(2, '0');
-        const mm = String(d.getMinutes()).padStart(2, '0');
-        setSaveBadge(`Local ${hh}:${mm}`, 'ok');
       } catch (e) { console.error(e); }
-      scheduleCloudSave();
     }
 
-    function scheduleCloudSave() {
-      if (!sbClient) return;
-      setSaveBadge('Synchro en attente…', 'sync');
-      clearTimeout(cloudSyncTimer);
-      cloudSyncTimer = setTimeout(() => pushStateToSupabase(false), 800);
+    function saveState() {
+      saveLocalOnly();
+      updateBadgeUI('syncing', 'Synchronisation...');
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        pushToSupabase(false);
+      }, 800);
     }
 
-    async function pushStateToSupabase(notify = false) {
-      if (!sbClient) {
-        if (notify) showToast('Configurez Supabase d’abord.');
-        return;
-      }
-      if (isSyncingCloud) return;
-      isSyncingCloud = true;
-      setSaveBadge('Synchro Supabase…', 'sync');
+    async function pushToSupabase(notify = false) {
+      updateBadgeUI('syncing', 'Synchronisation...');
       try {
-        const { error } = await sbClient
-          .from('hma_app_state')
-          .upsert(
-            {
-              id: sbConfig.stateId || 'default',
-              data: state,
-              updated_at: new Date().toISOString()
-            },
-            { onConflict: 'id' }
-          );
+        const { error } = await supabaseClient
+          .from('app_state')
+          .upsert({ id: STATE_ROW_ID, data: state, updated_at: new Date().toISOString() });
         if (error) throw error;
-        const d = new Date();
-        const hh = String(d.getHours()).padStart(2, '0');
-        const mm = String(d.getMinutes()).padStart(2, '0');
-        setSaveBadge(`Supabase OK ${hh}:${mm}`, 'ok');
-        if (notify) showToast('Données synchronisées sur Supabase.');
+        updateBadgeUI('synced', `Synchronisé (Supabase) ${getTimeHHMM()}`);
+        if (notify) showToast('Données envoyées vers Supabase avec succès.');
       } catch (err) {
-        console.error('Supabase upsert error:', err);
-        setSaveBadge('Hors ligne (local)', 'warn');
-        if (notify) showToast('Échec de synchronisation Supabase.');
-      } finally {
-        isSyncingCloud = false;
+        console.warn('Supabase upsert error:', err?.message || err);
+        updateBadgeUI('local', 'Local uniquement (hors-ligne / table à créer)');
+        if (notify) showToast('Erreur Supabase : vérifiez la connexion ou créez la table app_state.');
       }
     }
 
-    async function pullStateFromSupabase(notify = false) {
-      if (!sbClient) return;
-      setSaveBadge('Lecture Supabase…', 'sync');
+    async function pullFromSupabase(notify = false) {
+      updateBadgeUI('syncing', 'Synchronisation...');
       try {
-        const { data, error } = await sbClient
-          .from('hma_app_state')
+        const { data, error } = await supabaseClient
+          .from('app_state')
           .select('data, updated_at')
-          .eq('id', sbConfig.stateId || 'default')
+          .eq('id', STATE_ROW_ID)
           .maybeSingle();
         if (error) throw error;
 
-        if (data && isValidState(data.data)) {
+        if (data && data.data && data.data.kits && data.data.suppliers) {
           state = data.data;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          setSaveBadge('Synchronisé Supabase', 'ok');
-          const activeBtn = document.querySelector('.tab-btn.bg-hma-bg');
-          switchTab(activeBtn ? activeBtn.dataset.tab : 'dashboard');
-          if (notify) showToast('Données chargées depuis Supabase.');
+          saveLocalOnly();
+          refreshActiveTab();
+          updateBadgeUI('synced', `Synchronisé (Supabase) ${getTimeHHMM()}`);
+          if (notify) showToast('Données rechargées depuis Supabase.');
         } else {
-          await pushStateToSupabase(notify);
+          // La table existe mais la ligne n'est pas encore créée : on initialise le cloud
+          await pushToSupabase(false);
+          if (notify) showToast('État initial envoyé vers Supabase.');
         }
       } catch (err) {
-        console.error('Supabase select error:', err);
-        setSaveBadge('Mode local (Supabase indisponible)', 'warn');
-        if (notify) showToast('Impossible de lire Supabase.');
+        console.warn('Supabase select error:', err?.message || err);
+        updateBadgeUI('local', 'Local uniquement (hors-ligne / table à créer)');
+        if (notify) showToast('Impossible de joindre app_state sur Supabase.');
       }
     }
 
-    async function manualCloudSync() {
-      if (!sbClient) return openSupabaseModal();
-      await pushStateToSupabase(true);
-    }
-
-    function openSupabaseModal() {
+    function openSyncModal() {
+      const escapedSql = SQL_SETUP_SCRIPT.replace(/</g, '&lt;').replace(/>/g, '&gt;');
       openModal(
-        'Configuration Supabase',
-        `
-          <div class="space-y-3 text-xs">
-            <p class="text-slate-600">Table SQL requise : <code class="bg-slate-100 px-1.5 py-0.5 rounded">public.hma_app_state(id, data, updated_at)</code>.</p>
+        'Synchronisation Cloud Supabase',
+        `<div class="space-y-4 text-xs">
+          <div class="p-3 rounded-xl bg-hma-light border border-slate-200 flex items-center justify-between gap-2">
             <div>
-              <label class="block font-semibold mb-1">Project URL</label>
-              <input id="sb-url" value="${(sbConfig.url || '').replace(/"/g, '&quot;')}" placeholder="https://xxxx.supabase.co" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              <p class="font-bold text-hma-navy">Statut actuel</p>
+              <p class="text-slate-600 mt-0.5">${supabaseStatus.text}</p>
             </div>
-            <div>
-              <label class="block font-semibold mb-1">Anon Public Key</label>
-              <input id="sb-key" value="${(sbConfig.anonKey || '').replace(/"/g, '&quot;')}" placeholder="eyJhbGciOi..." class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-semibold mb-1">Identifiant d'espace (id)</label>
-              <input id="sb-id" value="${(sbConfig.stateId || 'default').replace(/"/g, '&quot;')}" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            <div class="flex gap-2">
+              <button onclick="pushToSupabase(true)" class="bg-hma-navy hover:bg-hma-slate text-white font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Push (Envoyer)</button>
+              <button onclick="pullFromSupabase(true)" class="bg-white hover:bg-slate-100 text-hma-navy border border-slate-300 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Pull (Charger)</button>
             </div>
           </div>
-        `,
-        `
-          <button onclick="closeModal()" class="px-3 py-1.5 text-xs rounded-lg border bg-white cursor-pointer">Annuler</button>
-          <button onclick="saveSupabaseModal(false)" class="px-3 py-1.5 text-xs rounded-lg bg-slate-700 text-white font-semibold cursor-pointer">Enregistrer & Pousser</button>
-          <button onclick="saveSupabaseModal(true)" class="px-3 py-1.5 text-xs rounded-lg bg-hma-navy text-white font-semibold cursor-pointer">Enregistrer & Charger Cloud</button>
-        `
+          <div>
+            <p class="font-bold text-hma-navy mb-1">Requête SQL pour créer la table <code class="bg-slate-100 px-1.5 py-0.5 rounded">app_state</code></p>
+            <p class="text-slate-500 mb-2">Si le badge indique « table à créer », copiez et exécutez ce script dans l'éditeur SQL de votre tableau de bord Supabase :</p>
+            <pre id="sql-code-block" class="bg-slate-900 text-emerald-300 p-3 rounded-xl overflow-x-auto text-[11px] leading-relaxed font-mono">${escapedSql}</pre>
+            <button onclick="copySqlScript()" class="mt-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Copier le script SQL</button>
+          </div>
+        </div>`,
+        `<button onclick="closeModal()" class="px-3.5 py-1.5 text-xs rounded-lg bg-hma-navy text-white font-semibold cursor-pointer">Fermer</button>`
       );
     }
 
-    async function saveSupabaseModal(pullFirst) {
-      sbConfig = {
-        url: document.getElementById('sb-url').value.trim(),
-        anonKey: document.getElementById('sb-key').value.trim(),
-        stateId: document.getElementById('sb-id').value.trim() || 'default'
-      };
-      localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(sbConfig));
-      sbClient = buildSupabaseClient(sbConfig);
-      closeModal();
-
-      if (!sbClient) {
-        setSaveBadge('Mode local uniquement', 'warn');
-        showToast('Configuration Supabase effacée.');
-        return;
+    function copySqlScript() {
+      const ta = document.createElement('textarea');
+      ta.value = SQL_SETUP_SCRIPT;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Requête SQL copiée !');
+      } catch (e) {
+        showToast('Sélectionnez le code pour copier.');
       }
-      if (pullFirst) await pullStateFromSupabase(true);
-      else await pushStateToSupabase(true);
+      document.body.removeChild(ta);
     }
 
     function norm(s) { return (s || '').toString().trim().toLowerCase().replace(/\s+/g, ' '); }
@@ -944,7 +967,9 @@
     }
     function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
 
+    /* NAVIGATION */
     function switchTab(id) {
+      currentTab = id;
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       const target = document.getElementById('tab-' + id);
       if (target) target.classList.remove('hidden');
@@ -957,15 +982,20 @@
         btn.classList.toggle('text-slate-200', !active);
         btn.classList.toggle('border-transparent', !active);
       });
-      if (id === 'dashboard') renderDashboard();
-      if (id === 'kits') renderKits();
-      if (id === 'suppliers') renderSuppliers();
-      if (id === 'search') renderSearch();
-      if (id === 'compare') renderCompare();
-      if (id === 'prices') renderPricesTab();
-      if (id === 'history') renderHistory();
+      refreshActiveTab();
     }
 
+    function refreshActiveTab() {
+      if (currentTab === 'dashboard') renderDashboard();
+      if (currentTab === 'kits') renderKits();
+      if (currentTab === 'suppliers') renderSuppliers();
+      if (currentTab === 'search') renderSearch();
+      if (currentTab === 'compare') renderCompare();
+      if (currentTab === 'prices') renderPricesTab();
+      if (currentTab === 'history') renderHistory();
+    }
+
+    /* CALCULS KITS */
     function computeKit(k) {
       const s = state.kitSettings;
       const nmax = (Number(s.ns) || 0) + (Number(s.dl) || 0) + (Number(s.ic) || 0);
@@ -984,6 +1014,7 @@
       return { ...k, cmm, target, sugg, calc, qty, price, amount, alerts };
     }
 
+    /* CALCULS FOURNISSEURS */
     function getSupPrice(sup, prod) {
       const key = norm(prod);
       const item = (sup.catalog || []).find(c => norm(c.produit) === key);
@@ -1025,6 +1056,7 @@
       return { lines: (sup.lines || []).length, units, amount, missingQty, missingPrice, betterElsewhere, dupes };
     }
 
+    /* 1. TABLEAU DE BORD & SYNTHÈSE */
     function renderDashboard() {
       const kits = state.kits.map(computeKit);
       const kitUnits = kits.filter(k => k.print).reduce((a, k) => a + k.qty, 0);
@@ -1100,6 +1132,7 @@
         }).join('');
     }
 
+    /* 2. KITS CHIRURGICAUX (MESERMA) */
     function renderKits() {
       const s = state.kitSettings;
       document.getElementById('kit-supplier').value = s.supplier;
@@ -1232,6 +1265,7 @@
       saveState(); showToast('Bon MESERMA archivé !'); switchTab('history');
     }
 
+    /* 3. BONS FOURNISSEURS */
     function getActiveSup() { return state.suppliers.find(s => s.id === state.activeSupplierId) || state.suppliers[0]; }
     function selectSupplier(id) { state.activeSupplierId = id; saveState(); renderSuppliers(); }
     function openSupplierFromAnywhere(id) { state.activeSupplierId = id; saveState(); switchTab('suppliers'); }
@@ -1367,6 +1401,7 @@
       saveState(); showToast(`Bon ${sup.nom} archivé !`); switchTab('history');
     }
 
+    /* 4. RECHERCHE PRODUITS */
     function renderSearch() {
       const q = (document.getElementById('global-search-input')?.value || '').toLowerCase().trim();
       const rows = [];
@@ -1395,6 +1430,7 @@
       `).join('') || '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Aucun résultat.</td></tr>';
     }
 
+    /* 5. COMPARATEUR */
     function renderCompare() {
       const q = (document.getElementById('compare-filter-input')?.value || '').toLowerCase().trim();
       const map = new Map();
@@ -1424,6 +1460,7 @@
       }).join('') || '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Aucun produit comparé.</td></tr>';
     }
 
+    /* 6. BASE PRIX */
     function renderPricesTab() {
       const sel = document.getElementById('price-sup-select');
       const cur = sel.value || state.suppliers[0].id;
@@ -1469,6 +1506,7 @@
       saveState(); closeModal(); renderPricesTab(); showToast('Fournisseur renommé.');
     }
 
+    /* 7. HISTORIQUE & SAUVEGARDES */
     function renderHistory() {
       document.getElementById('history-count').textContent = state.history.length;
       document.getElementById('history-body').innerHTML = state.history.map(h => `
@@ -1482,6 +1520,7 @@
           <td class="px-4 py-3 text-center"><button onclick="deleteHistory('${h.id}')" class="text-rose-600 hover:underline cursor-pointer">Supprimer</button></td>
         </tr>
       `).join('') || '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Aucun bon archivé.</td></tr>';
+      updateBadgeUI(supabaseStatus.mode, supabaseStatus.text);
     }
     function deleteHistory(id) { state.history = state.history.filter(h => h.id !== id); saveState(); renderHistory(); }
 
@@ -1496,7 +1535,7 @@
       r.onload = e => {
         try {
           const data = JSON.parse(e.target.result);
-          if (isValidState(data)) { state = data; saveState(); switchTab('dashboard'); showToast('Sauvegarde importée !'); }
+          if (data.kits && data.suppliers) { state = data; saveState(); switchTab('dashboard'); showToast('Sauvegarde importée !'); }
           else showToast('Fichier invalide.');
         } catch { showToast('Erreur de lecture JSON.'); }
       };
@@ -1511,20 +1550,12 @@
       a.download = `HMA_Synthese_Historique_${new Date().toISOString().split('T')[0]}.csv`; a.click();
     }
     function confirmResetModal() {
-      openModal(
-        'Réinitialiser',
-        '<p>Restaurer toutes les données d\'origine (Kits + 20 fournisseurs) ?</p>',
-        `<button onclick="closeModal()" class="px-3 py-1.5 text-xs rounded-lg border bg-white">Annuler</button><button onclick="state=JSON.parse(JSON.stringify(DEFAULT_STATE));saveState();closeModal();switchTab('dashboard');showToast('Données réinitialisées.');" class="px-3 py-1.5 text-xs rounded-lg bg-rose-600 text-white font-semibold">Réinitialiser</button>`
-      );
+      openModal('Réinitialiser', '<p>Restaurer toutes les données d\'origine (Kits + 20 fournisseurs) ?</p>', `<button onclick="closeModal()" class="px-3 py-1.5 text-xs rounded-lg border bg-white">Annuler</button><button onclick="state=JSON.parse(JSON.stringify(DEFAULT_STATE));saveState();closeModal();switchTab('dashboard');showToast('Données réinitialisées.');" class="px-3 py-1.5 text-xs rounded-lg bg-rose-600 text-white font-semibold">Réinitialiser</button>`);
     }
 
-    window.addEventListener('DOMContentLoaded', async () => {
+    window.addEventListener('DOMContentLoaded', () => {
       switchTab('dashboard');
-      if (!sbClient) {
-        setSaveBadge('Mode local (Supabase non configuré)', 'warn');
-        return;
-      }
-      await pullStateFromSupabase(false);
+      pullFromSupabase(false);
     });
   </script>
 </body>
