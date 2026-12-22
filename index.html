@@ -423,20 +423,25 @@
     <!-- ========================================================= -->
     <section id="tab-history" class="tab-content hidden space-y-6">
       <!-- Encart discret Connexion Base de Données Supabase -->
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <div class="flex items-center gap-2">
-            <span id="supa-panel-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-            <h2 class="text-sm font-bold text-hma-navy">Connexion Base de Données Supabase</h2>
-            <span id="supa-panel-status" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Vérification...</span>
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center flex-wrap gap-2">
+              <span id="supa-panel-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <h2 class="text-sm font-bold text-hma-navy">Connexion Base de Données Supabase</h2>
+              <span id="supa-panel-status" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Vérification...</span>
+            </div>
+            <p id="supa-panel-url" class="text-xs text-slate-500 font-mono break-all">https://kzlrekyhipwtrqtpowez.supabase.co • Table : <strong>app_state</strong> (id: <span class="font-semibold">hma_main_state</span>)</p>
           </div>
-          <p class="text-xs text-slate-500 font-mono break-all">https://kzlrekyhipwtrqtpowez.supabase.co • Table : <strong>app_state</strong> (id: <span class="font-semibold">hma_main_state</span>)</p>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button onclick="testSupabaseConnection()" class="bg-sky-700 hover:bg-sky-600 text-white text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">Tester la connexion</button>
+            <button onclick="pushToSupabase(true)" class="bg-hma-navy hover:bg-hma-slate text-white text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">Envoyer vers Supabase</button>
+            <button onclick="pullFromSupabase(true)" class="bg-hma-light hover:bg-slate-200 text-hma-navy border border-slate-300 text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">Recharger depuis Supabase</button>
+            <button onclick="openSyncModal()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">Paramètres & SQL</button>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-2 shrink-0">
-          <button onclick="pushToSupabase(true)" class="bg-hma-navy hover:bg-hma-slate text-white text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">Envoyer vers Supabase</button>
-          <button onclick="pullFromSupabase(true)" class="bg-hma-light hover:bg-slate-200 text-hma-navy border border-slate-300 text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">Recharger depuis Supabase</button>
-          <button onclick="openSyncModal()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">Aide SQL</button>
-        </div>
+        <!-- Bannière de diagnostic détaillé (onglet 7) -->
+        <div id="supa-diag-banner" class="hidden rounded-xl p-3.5 text-xs border"></div>
       </div>
 
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
@@ -499,40 +504,184 @@
 
   <script>
     const STORAGE_KEY = 'pharmacie_hma_integree_v1';
+    const SUPA_CFG_KEY = 'pharmacie_hma_supa_cfg_v1';
 
     /* ========================================================= */
     /* CONFIGURATION SUPABASE                                    */
     /* ========================================================= */
-    const SUPABASE_URL = 'https://kzlrekyhipwtrqtpowez.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_MIqx9uzUd3s68Y_MOKzUHA_lJty5TqW';
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const DEFAULT_SUPABASE_URL = 'https://kzlrekyhipwtrqtpowez.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable_MIqx9uzUd3s68Y_MOKzUHA_lJty5TqW';
     const STATE_ROW_ID = 'hma_main_state';
+
+    let supabaseUrl = DEFAULT_SUPABASE_URL;
+    let supabaseKey = DEFAULT_SUPABASE_KEY;
+    let sbClient = null;
 
     let syncTimer = null;
     let currentTab = 'dashboard';
     let supabaseStatus = { mode: 'init', text: 'Initialisation...' };
+    let lastDiagnostic = null;
 
-    const SQL_SETUP_SCRIPT = `-- Exécutez cette requête dans l'éditeur SQL de votre projet Supabase
-create table if not exists public.app_state (
-  id text primary key,
-  data jsonb not null,
-  updated_at timestamptz not null default now()
+    const SQL_SETUP_SCRIPT = `CREATE TABLE IF NOT EXISTS public.app_state (
+  id text PRIMARY KEY,
+  data jsonb NOT NULL,
+  updated_at timestamptz DEFAULT now()
 );
+ALTER TABLE public.app_state ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow public read" ON public.app_state;
+DROP POLICY IF EXISTS "Allow public write" ON public.app_state;
+DROP POLICY IF EXISTS "Allow public update" ON public.app_state;
+CREATE POLICY "Allow public read" ON public.app_state FOR SELECT USING (true);
+CREATE POLICY "Allow public write" ON public.app_state FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public update" ON public.app_state FOR UPDATE USING (true) WITH CHECK (true);
+GRANT ALL ON public.app_state TO anon, authenticated;`;
 
--- Autoriser la lecture et l'écriture avec la clé publique (anon)
-alter table public.app_state enable row level security;
+    function loadSupabaseConfig() {
+      try {
+        const raw = localStorage.getItem(SUPA_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.url) supabaseUrl = parsed.url.trim();
+          if (parsed && parsed.key) supabaseKey = parsed.key.trim();
+        }
+      } catch (e) { console.warn('Erreur lecture config Supabase:', e); }
+    }
 
-create policy "Lecture publique app_state"
-  on public.app_state for select
-  using (true);
+    function initSupabaseClient() {
+      loadSupabaseConfig();
+      const urlEl = document.getElementById('supa-panel-url');
+      if (urlEl) {
+        urlEl.innerHTML = `${supabaseUrl} • Table : <strong>app_state</strong> (id: <span class="font-semibold">${STATE_ROW_ID}</span>)`;
+      }
+      try {
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+          throw new Error('SDK Supabase (@supabase/supabase-js@2) non chargé depuis le CDN.');
+        }
+        sbClient = window.supabase.createClient(supabaseUrl, supabaseKey, {
+          auth: { persistSession: false, autoRefreshToken: false }
+        });
+        return true;
+      } catch (err) {
+        sbClient = null;
+        setDiagnosticFromError(err, 'Initialisation du client Supabase');
+        updateBadgeUI('local', 'Local uniquement (erreur init)');
+        return false;
+      }
+    }
 
-create policy "Insertion publique app_state"
-  on public.app_state for insert
-  with check (true);
+    function formatSupabaseError(err, context) {
+      const code = err?.code || '';
+      const status = err?.status || err?.statusCode || '';
+      const message = err?.message || String(err);
+      const details = err?.details || '';
+      const hint = err?.hint || '';
 
-create policy "Mise à jour publique app_state"
-  on public.app_state for update
-  using (true);`;
+      let advice = 'Vérifiez votre connexion internet, l’URL et la clé API Supabase.';
+      if (code === '42P01' || code === 'PGRST205' || /relation .*app_state.* does not exist/i.test(message) || /could not find the table/i.test(message)) {
+        advice = 'La table public.app_state n’existe pas encore dans votre projet Supabase. Cliquez sur « Copier le script SQL de réparation » et exécutez-le dans l’éditeur SQL de Supabase.';
+      } else if (code === '42501' || status === 401 || status === 403 || /row-level security/i.test(message) || /permission denied/i.test(message) || /invalid api key/i.test(message) || /jwt/i.test(message)) {
+        advice = 'Accès refusé par les règles RLS ou clé API invalide. Vérifiez que vous utilisez la bonne clé (anon JWT classique ou publishable) et exécutez le script SQL de réparation pour autoriser anon/authenticated.';
+      }
+
+      return {
+        ok: false,
+        context,
+        code: code || (status ? `HTTP ${status}` : 'N/A'),
+        message,
+        details,
+        hint,
+        advice,
+        time: getTimeHHMM()
+      };
+    }
+
+    function setDiagnosticSuccess(message, context) {
+      lastDiagnostic = { ok: true, context, message, time: getTimeHHMM() };
+      renderDiagnosticBanner();
+    }
+
+    function setDiagnosticFromError(err, context) {
+      lastDiagnostic = formatSupabaseError(err, context);
+      renderDiagnosticBanner();
+    }
+
+    function renderDiagnosticBanner() {
+      const banner = document.getElementById('supa-diag-banner');
+      if (!banner) return;
+      if (!lastDiagnostic) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      if (lastDiagnostic.ok) {
+        banner.className = 'rounded-xl p-3.5 text-xs border bg-emerald-50 border-emerald-200 text-emerald-900 space-y-1';
+        banner.innerHTML = `<div class="font-bold">✔ ${lastDiagnostic.context} — Succès (${lastDiagnostic.time})</div><div>${lastDiagnostic.message}</div>`;
+      } else {
+        banner.className = 'rounded-xl p-3.5 text-xs border bg-rose-50 border-rose-200 text-rose-900 space-y-1.5';
+        banner.innerHTML = `
+          <div class="font-bold">✖ Échec : ${lastDiagnostic.context} (${lastDiagnostic.time})</div>
+          <div><strong>Code :</strong> <code class="bg-white/70 px-1.5 py-0.5 rounded">${lastDiagnostic.code}</code> &nbsp;|&nbsp; <strong>Message :</strong> ${lastDiagnostic.message}</div>
+          ${lastDiagnostic.details ? `<div><strong>Détails :</strong> ${lastDiagnostic.details}</div>` : ''}
+          ${lastDiagnostic.hint ? `<div><strong>Indice :</strong> ${lastDiagnostic.hint}</div>` : ''}
+          <div class="pt-1 text-rose-800 font-medium">${lastDiagnostic.advice}</div>
+          <div class="pt-1"><button onclick="copySqlScript()" class="bg-rose-700 hover:bg-rose-600 text-white font-semibold px-3 py-1 rounded-lg cursor-pointer">Copier le script SQL de réparation</button></div>
+        `;
+      }
+    }
+
+    async function testSupabaseConnection() {
+      if (!sbClient && !initSupabaseClient()) return;
+      updateBadgeUI('syncing', 'Test de connexion...');
+      try {
+        const { data, error } = await sbClient
+          .from('app_state')
+          .select('id, updated_at')
+          .limit(1);
+        if (error) throw error;
+        const info = data && data.length
+          ? `Table app_state accessible (${data.length} ligne trouvée, dernière màj : ${data[0].updated_at || '—'}).`
+          : 'Table app_state accessible et prête (actuellement vide).';
+        setDiagnosticSuccess(info, 'Test de connexion Supabase');
+        updateBadgeUI('synced', `Connecté (Supabase) ${getTimeHHMM()}`);
+        showToast('Connexion Supabase réussie !');
+      } catch (err) {
+        console.warn('Supabase test error:', err);
+        setDiagnosticFromError(err, 'Test de connexion Supabase');
+        updateBadgeUI('local', 'Erreur Supabase (voir diagnostic)');
+        showToast('Échec du test Supabase : voir le diagnostic.');
+      }
+      if (document.getElementById('modal-overlay') && !document.getElementById('modal-overlay').classList.contains('hidden')) {
+        openSyncModal();
+      }
+    }
+
+    function saveCustomSupabaseConfig() {
+      const urlInput = document.getElementById('m-supa-url');
+      const keyInput = document.getElementById('m-supa-key');
+      if (!urlInput || !keyInput) return;
+      const newUrl = urlInput.value.trim();
+      const newKey = keyInput.value.trim();
+      if (!newUrl || !newKey) {
+        showToast('Veuillez renseigner une URL et une clé API valides.');
+        return;
+      }
+      supabaseUrl = newUrl;
+      supabaseKey = newKey;
+      try {
+        localStorage.setItem(SUPA_CFG_KEY, JSON.stringify({ url: supabaseUrl, key: supabaseKey }));
+      } catch (e) { console.error(e); }
+      initSupabaseClient();
+      testSupabaseConnection();
+    }
+
+    function resetSupabaseConfig() {
+      localStorage.removeItem(SUPA_CFG_KEY);
+      supabaseUrl = DEFAULT_SUPABASE_URL;
+      supabaseKey = DEFAULT_SUPABASE_KEY;
+      initSupabaseClient();
+      showToast('Paramètres Supabase par défaut restaurés.');
+      openSyncModal();
+    }
 
     const DEFAULT_STATE = {
       kitSettings: { supplier: 'MESERMA', date: '2026-12-14', bonNum: 'ND', ns: 0.5, dl: 0.5, ic: 1 },
@@ -834,25 +983,29 @@ create policy "Mise à jour publique app_state"
     }
 
     async function pushToSupabase(notify = false) {
+      if (!sbClient && !initSupabaseClient()) return;
       updateBadgeUI('syncing', 'Synchronisation...');
       try {
-        const { error } = await supabaseClient
+        const { error } = await sbClient
           .from('app_state')
           .upsert({ id: STATE_ROW_ID, data: state, updated_at: new Date().toISOString() });
         if (error) throw error;
+        setDiagnosticSuccess(`Sauvegarde envoyée sur la ligne "${STATE_ROW_ID}".`, 'Envoi vers Supabase');
         updateBadgeUI('synced', `Synchronisé (Supabase) ${getTimeHHMM()}`);
         if (notify) showToast('Données envoyées vers Supabase avec succès.');
       } catch (err) {
-        console.warn('Supabase upsert error:', err?.message || err);
-        updateBadgeUI('local', 'Local uniquement (hors-ligne / table à créer)');
-        if (notify) showToast('Erreur Supabase : vérifiez la connexion ou créez la table app_state.');
+        console.warn('Supabase upsert error:', err);
+        setDiagnosticFromError(err, 'Envoi vers Supabase');
+        updateBadgeUI('local', 'Local uniquement (erreur sync)');
+        if (notify) showToast('Erreur Supabase : ouvrez « Sync Cloud » pour le diagnostic.');
       }
     }
 
     async function pullFromSupabase(notify = false) {
+      if (!sbClient && !initSupabaseClient()) return;
       updateBadgeUI('syncing', 'Synchronisation...');
       try {
-        const { data, error } = await supabaseClient
+        const { data, error } = await sbClient
           .from('app_state')
           .select('data, updated_at')
           .eq('id', STATE_ROW_ID)
@@ -863,15 +1016,16 @@ create policy "Mise à jour publique app_state"
           state = data.data;
           saveLocalOnly();
           refreshActiveTab();
+          setDiagnosticSuccess(`Données chargées depuis Supabase (màj : ${data.updated_at || '—'}).`, 'Chargement depuis Supabase');
           updateBadgeUI('synced', `Synchronisé (Supabase) ${getTimeHHMM()}`);
           if (notify) showToast('Données rechargées depuis Supabase.');
         } else {
-          // La table existe mais la ligne n'est pas encore créée : on initialise le cloud
           await pushToSupabase(false);
           if (notify) showToast('État initial envoyé vers Supabase.');
         }
       } catch (err) {
-        console.warn('Supabase select error:', err?.message || err);
+        console.warn('Supabase select error:', err);
+        setDiagnosticFromError(err, 'Chargement depuis Supabase');
         updateBadgeUI('local', 'Local uniquement (hors-ligne / table à créer)');
         if (notify) showToast('Impossible de joindre app_state sur Supabase.');
       }
@@ -879,24 +1033,52 @@ create policy "Mise à jour publique app_state"
 
     function openSyncModal() {
       const escapedSql = SQL_SETUP_SCRIPT.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const diagHtml = lastDiagnostic
+        ? (lastDiagnostic.ok
+            ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900"><strong>✔ ${lastDiagnostic.context} (${lastDiagnostic.time}) :</strong> ${lastDiagnostic.message}</div>`
+            : `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 space-y-1">
+                <div class="font-bold">✖ ${lastDiagnostic.context} (${lastDiagnostic.time})</div>
+                <div><strong>Code :</strong> <code>${lastDiagnostic.code}</code> — ${lastDiagnostic.message}</div>
+                ${lastDiagnostic.details ? `<div><strong>Détails :</strong> ${lastDiagnostic.details}</div>` : ''}
+                ${lastDiagnostic.hint ? `<div><strong>Indice :</strong> ${lastDiagnostic.hint}</div>` : ''}
+                <div class="font-medium pt-0.5">${lastDiagnostic.advice}</div>
+              </div>`)
+        : '';
+
       openModal(
-        'Synchronisation Cloud Supabase',
+        'Synchronisation & Diagnostic Supabase',
         `<div class="space-y-4 text-xs">
-          <div class="p-3 rounded-xl bg-hma-light border border-slate-200 flex items-center justify-between gap-2">
+          <div class="p-3 rounded-xl bg-hma-light border border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div>
               <p class="font-bold text-hma-navy">Statut actuel</p>
               <p class="text-slate-600 mt-0.5">${supabaseStatus.text}</p>
             </div>
-            <div class="flex gap-2">
-              <button onclick="pushToSupabase(true)" class="bg-hma-navy hover:bg-hma-slate text-white font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Push (Envoyer)</button>
-              <button onclick="pullFromSupabase(true)" class="bg-white hover:bg-slate-100 text-hma-navy border border-slate-300 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Pull (Charger)</button>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="testSupabaseConnection()" class="bg-sky-700 hover:bg-sky-600 text-white font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer">Tester</button>
+              <button onclick="pushToSupabase(true)" class="bg-hma-navy hover:bg-hma-slate text-white font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer">Envoyer</button>
+              <button onclick="pullFromSupabase(true)" class="bg-white hover:bg-slate-100 text-hma-navy border border-slate-300 font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer">Charger</button>
+            </div>
+          </div>
+          ${diagHtml}
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <p class="font-bold text-hma-navy">Paramètres de connexion (URL & Clé API)</p>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">URL du projet Supabase</label>
+              <input id="m-supa-url" type="text" value="${supabaseUrl.replace(/"/g, '&quot;')}" class="w-full font-mono text-[11px] border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Clé publique (anon JWT ou sb_publishable_...)</label>
+              <input id="m-supa-key" type="text" value="${supabaseKey.replace(/"/g, '&quot;')}" class="w-full font-mono text-[11px] border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+            </div>
+            <div class="flex gap-2 pt-1">
+              <button onclick="saveCustomSupabaseConfig()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Enregistrer & Tester</button>
+              <button onclick="resetSupabaseConfig()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Réinitialiser</button>
             </div>
           </div>
           <div>
-            <p class="font-bold text-hma-navy mb-1">Requête SQL pour créer la table <code class="bg-slate-100 px-1.5 py-0.5 rounded">app_state</code></p>
-            <p class="text-slate-500 mb-2">Si le badge indique « table à créer », copiez et exécutez ce script dans l'éditeur SQL de votre tableau de bord Supabase :</p>
+            <p class="font-bold text-hma-navy mb-1">Script SQL de réparation (<code class="bg-slate-100 px-1.5 py-0.5 rounded">public.app_state</code>)</p>
             <pre id="sql-code-block" class="bg-slate-900 text-emerald-300 p-3 rounded-xl overflow-x-auto text-[11px] leading-relaxed font-mono">${escapedSql}</pre>
-            <button onclick="copySqlScript()" class="mt-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Copier le script SQL</button>
+            <button onclick="copySqlScript()" class="mt-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Copier le script SQL de réparation</button>
           </div>
         </div>`,
         `<button onclick="closeModal()" class="px-3.5 py-1.5 text-xs rounded-lg bg-hma-navy text-white font-semibold cursor-pointer">Fermer</button>`
@@ -1554,6 +1736,7 @@ create policy "Mise à jour publique app_state"
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      initSupabaseClient();
       switchTab('dashboard');
       pullFromSupabase(false);
     });
