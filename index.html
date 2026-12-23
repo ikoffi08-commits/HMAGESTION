@@ -28,7 +28,15 @@
     .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
     .fade-in { animation: fadeIn 0.18s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    #lock-screen { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; background: #0f172a; }
+    #lock-form { width: 100%; max-width: 340px; background: #fff; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+    #lock-form h1 { font-size: 20px; font-weight: 700; text-align: center; margin: 0 0 8px; }
+    #lock-form label { font-size: 13px; font-weight: 600; }
+    #lock-form input { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 16px; }
+    #lock-form button { background: #0f766e; color: #fff; border: 0; border-radius: 8px; padding: 11px; font-weight: 600; cursor: pointer; }
+    #lock-error { color: #be123c; font-size: 13px; min-height: 18px; margin: 0; }
     @media print {
+      body.locked > * { display: none !important; }
       #sidebar, #topbar, .no-print { display: none !important; }
       #main-wrapper { margin-left: 0 !important; }
       body { background: #ffffff !important; }
@@ -39,6 +47,17 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 </head>
 <body class="antialiased min-h-screen flex">
+  <!-- Écran de connexion -->
+  <div id="lock-screen" class="no-print">
+    <form id="lock-form" onsubmit="unlockSite(event)">
+      <h1>HMA Pharmacies</h1>
+      <label for="lock-input">Mot de passe</label>
+      <input id="lock-input" type="password" autocomplete="current-password" required />
+      <p id="lock-error" role="alert"></p>
+      <button type="submit">Se connecter</button>
+    </form>
+  </div>
+
   <!-- Mobile sidebar backdrop -->
   <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
 
@@ -189,7 +208,7 @@
     <div id="modal-box" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
         <h3 id="modal-title" class="text-base font-bold text-slate-900">Titre</h3>
-        <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Fermer">
+        <button type="button" onclick="requestCloseModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Fermer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -468,7 +487,7 @@
         'Restaurer',
         'bg-teal-600 hover:bg-teal-700',
         () => {
-          state = normalizeState(JSON.parse(JSON.stringify(found.data)));
+          state = keepPassword(normalizeState(JSON.parse(JSON.stringify(found.data))));
           ui.selectedYear = state.params.annee || 2026;
           saveState(true);
           renderApp();
@@ -519,7 +538,7 @@
             'bg-teal-600 hover:bg-teal-700',
             () => {
               createSnapshot('Avant import JSON', true);
-              state = normalizeState(parsed);
+              state = keepPassword(normalizeState(parsed));
               ui.selectedYear = state.params.annee || 2026;
               saveState(true);
               renderApp();
@@ -564,7 +583,7 @@
         'bg-rose-600 hover:bg-rose-700',
         () => {
           createSnapshot('Avant réinitialisation', true);
-          state = createInitialState();
+          state = keepPassword(createInitialState());
           ui.selectedYear = state.params.annee;
           saveState(true);
           renderApp();
@@ -957,11 +976,26 @@
       root.classList.remove('flex');
     }
 
+    // Fermeture demandée par la personne : on prévient si la saisie a été modifiée
+    function requestCloseModal() {
+      const root = document.getElementById('modal-root');
+      if (root.classList.contains('hidden')) return;
+      const dirty = Array.from(root.querySelectorAll('input, select, textarea')).some(el => {
+        if (el.tagName === 'SELECT') {
+          const initial = Math.max(0, Array.from(el.options).findIndex(o => o.defaultSelected));
+          return el.selectedIndex !== initial;
+        }
+        if (el.type === 'checkbox' || el.type === 'radio') return el.checked !== el.defaultChecked;
+        return el.type !== 'hidden' && el.value !== el.defaultValue;
+      });
+      if (!dirty || confirm('Fermer sans enregistrer ? La saisie sera perdue.')) closeModal();
+    }
+
     function openConfirmModal(title, message, confirmLabel, btnClass, onConfirm) {
       openModal(
         title,
         `<p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(message)}</p>`,
-        `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
+        `<button type="button" onclick="requestCloseModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
          <button type="button" id="confirm-modal-btn" class="px-4 py-2 rounded-lg text-sm font-semibold text-white ${btnClass}">${escapeHtml(confirmLabel)}</button>`,
         'max-w-md'
       );
@@ -1004,7 +1038,7 @@
       updateNavMeta();
       const container = document.getElementById('app-content');
       switch (currentView) {
-        case 'dashboard': container.innerHTML = renderDashboard(); initDashboardCharts(); break;
+        case 'dashboard': container.innerHTML = undatedNotice() + renderDashboard(); initDashboardCharts(); break;
         case 'centrale': container.innerHTML = renderCentraleView(); break;
         case 'bloc': container.innerHTML = renderSimplePharmView('bloc'); break;
         case 'reanimation': container.innerHTML = renderSimplePharmView('reanimation'); break;
@@ -1022,6 +1056,14 @@
     // =========================================================================
     // VIEW 1: TABLEAU DE BORD UNIFIÉ
     // =========================================================================
+    // Les lignes sans date valide ne sont comptées dans aucune année : on le signale
+    function undatedNotice() {
+      const n = [...state.centrale, ...state.bloc, ...state.reanimation].filter(r => !parseYearMonth(r.date)).length;
+      const f = state.factures.filter(r => !parseYearMonth(r.date)).length;
+      if (!n && !f) return '';
+      return `<div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">Non comptés dans les totaux, faute de date valide : ${n} journée(s) et ${f} facture(s). <button type="button" onclick="navigateTo('controles')" class="underline font-semibold">Les corriger</button></div>`;
+    }
+
     function renderDashboard() {
       const year = ui.selectedYear;
       const dcC = getDateCounts(state.centrale);
@@ -1032,7 +1074,7 @@
       let caCentrale = 0, cashAVerser = 0, reelVerse = 0, sorties = 0, factPayeCaisse = 0, assurTotal = 0;
       state.centrale.forEach(r => {
         const c = computeCentraleRow(r, dcC);
-        if (!c.ym || c.ym.year === year) {
+        if (c.ym && c.ym.year === year) {
           caCentrale += c.recetteBrute;
           cashAVerser += c.cashAVerser;
           if (c.hasVersement) reelVerse += num(r.montantReelVerse);
@@ -1045,17 +1087,17 @@
       let caBloc = 0, caRea = 0;
       state.bloc.forEach(r => {
         const c = computeSimplePharmRow(r, dcB);
-        if (!c.ym || c.ym.year === year) { caBloc += c.recetteTotale; assurTotal += c.totalAssur; }
+        if (c.ym && c.ym.year === year) { caBloc += c.recetteTotale; assurTotal += c.totalAssur; }
       });
       state.reanimation.forEach(r => {
         const c = computeSimplePharmRow(r, dcR);
-        if (!c.ym || c.ym.year === year) { caRea += c.recetteTotale; assurTotal += c.totalAssur; }
+        if (c.ym && c.ym.year === year) { caRea += c.recetteTotale; assurTotal += c.totalAssur; }
       });
 
       let achats = 0, avoirs = 0, payesFourn = 0, soldeDu = 0, soldeEchu = 0;
       state.factures.forEach(f => {
         const cf = computeFacture(f, rc);
-        if (!cf.ym || cf.ym.year === year) {
+        if (cf.ym && cf.ym.year === year) {
           if (cf.hasMontant) {
             achats += cf.montant;
             avoirs += cf.avoir;
@@ -1509,7 +1551,7 @@
       openModal(
         existing ? 'Modifier la journée — ' + state.params.pharmacie1 : 'Nouvelle journée — ' + state.params.pharmacie1,
         body,
-        `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
+        `<button type="button" onclick="requestCloseModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
          <button type="button" onclick="saveCentraleModal('${existing ? existing.id : ''}')" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">Enregistrer</button>`
       );
       previewCentraleCalc();
@@ -1548,7 +1590,10 @@
       const before = appliedPayment(oldRow);
       if (before) {
         const inv = state.factures.find(f => f.id === before.id);
-        if (inv) inv.montantPaye = Math.max(0, num(inv.montantPaye) - num(before.montant));
+        if (inv) {
+          inv.montantPaye = Math.max(0, num(inv.montantPaye) - num(before.montant));
+          if (inv.paiements) inv.paiements = inv.paiements.filter(p => p.ligne !== oldRow.id);
+        }
       }
       if (!newRow) return;
       newRow.factureApplique = null;
@@ -1558,8 +1603,14 @@
           inv.montantPaye = num(inv.montantPaye) + newRow.factureMontant;
           if (!inv.datePaiementAutorise && newRow.date) inv.datePaiementAutorise = newRow.date;
           newRow.factureApplique = { id: inv.id, montant: newRow.factureMontant };
+          inv.paiements = [...(inv.paiements || []), { id: uid('p'), ligne: newRow.id, date: newRow.date, montant: newRow.factureMontant }];
         }
       }
+    }
+
+    // Demande confirmation si le paiement dépasse ce qui reste dû
+    function confirmOverpay(excess) {
+      return excess <= 0 || confirm(`Attention : ce paiement dépasse le solde de la facture de ${fmtMoney(excess)}.\n\nEnregistrer quand même ?`);
     }
 
     function saveCentraleModal(editId) {
@@ -1585,6 +1636,13 @@
         factureId: form.factureId ? form.factureId.value : '',
         montantReelVerse: reelRaw === '' ? null : num(reelRaw)
       };
+
+      const linked = entry.factureId && entry.factureMontant > 0 ? state.factures.find(f => f.id === entry.factureId) : null;
+      if (linked && computeFacture(linked).hasMontant) {
+        const before = appliedPayment(state.centrale.find(r => r.id === editId));
+        const already = before && before.id === linked.id ? num(before.montant) : 0;
+        if (!confirmOverpay(entry.factureMontant - already - computeFacture(linked).solde)) return;
+      }
 
       if (editId) {
         const idx = state.centrale.findIndex(r => r.id === editId);
@@ -1757,7 +1815,7 @@
             <div><label class="block text-[11px] text-slate-600 mb-1">Caisse Directe</label><input type="number" min="0" name="caisseDirecte" value="${num(r.caisseDirecte)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /></div>
           </div>
         </form>`,
-        `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
+        `<button type="button" onclick="requestCloseModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
          <button type="button" onclick="saveSimplePharmModal('${key}','${existing ? existing.id : ''}')" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">Enregistrer</button>`
       );
     }
@@ -2250,7 +2308,7 @@
       const allComputed = state.factures.map(f => ({ f, cf: computeFacture(f, rc) }));
       let totAchats = 0, totAvoirs = 0, totPayes = 0, totSolde = 0, totEchu = 0;
       allComputed.forEach(({ cf }) => {
-        if (!cf.ym || cf.ym.year === ui.selectedYear) {
+        if (cf.ym && cf.ym.year === ui.selectedYear) {
           if (cf.hasMontant) {
             totAchats += cf.montant;
             totAvoirs += cf.avoir;
@@ -2263,7 +2321,10 @@
       const totDettes = totAchats - totAvoirs;
       const tauxRegl = totDettes > 0 ? totPayes / totDettes : 0;
 
+      const autresImpayees = allComputed.filter(({ cf }) => cf.ym && cf.ym.year !== ui.selectedYear && cf.solde > 0).length;
       const filtered = allComputed.filter(({ f, cf }) => {
+        // Les factures sans date restent visibles pour pouvoir les corriger
+        if (!ui.allYearsFactures && cf.ym && cf.ym.year !== ui.selectedYear) return false;
         if (ui.monthFilterFactures !== 'all' && (!cf.ym || String(cf.ym.month) !== ui.monthFilterFactures)) return false;
         if (ui.fournisseurFilterFactures !== 'all' && f.fournisseur !== ui.fournisseurFilterFactures) return false;
         if (ui.etatFilterFactures === 'echue' && !(cf.retard > 0)) return false;
@@ -2290,6 +2351,14 @@
                 <i data-lucide="plus" class="w-4 h-4"></i> Nouvelle facture
               </button>
             </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+            <select aria-label="Années affichées dans la liste" onchange="ui.allYearsFactures=this.value==='all'; renderApp()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white">
+              <option value="year" ${ui.allYearsFactures?'':'selected'}>Liste : année ${ui.selectedYear}</option>
+              <option value="all" ${ui.allYearsFactures?'selected':''}>Liste : toutes les années</option>
+            </select>
+            ${!ui.allYearsFactures && autresImpayees ? `<span class="text-rose-700 font-semibold">${autresImpayees} facture(s) d'autres années restent à régler.</span>` : ''}
           </div>
 
           <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
@@ -2450,8 +2519,9 @@
             <div><label class="block text-xs font-semibold text-slate-700 mb-1">Paiement autorisé le</label><input type="date" name="datePaiementAutorise" value="${escapeHtml(f.datePaiementAutorise)}" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1">Observation</label><input type="text" name="observation" value="${escapeHtml(f.observation)}" placeholder="Optionnel" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
+          ${existing ? paymentHistoryHtml(existing) : ''}
         </form>`,
-        `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
+        `<button type="button" onclick="requestCloseModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
          <button type="button" onclick="saveFactureModal('${existing ? existing.id : ''}')" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">Enregistrer</button>`
       );
     }
@@ -2472,6 +2542,11 @@
         montantPaye: num(form.montantPaye.value),
         observation: form.observation.value.trim()
       };
+      const previous = state.factures.find(f => f.id === editId);
+      if (previous && previous.paiements) entry.paiements = previous.paiements;
+      const changed = !previous || ['montant', 'avoir', 'montantPaye'].some(k => num(previous[k]) !== num(entry[k]));
+      if (changed && entry.montant !== null && !confirmOverpay(entry.avoir + entry.montantPaye - entry.montant)) return;
+
       if (editId) {
         const idx = state.factures.findIndex(f => f.id === editId);
         if (idx !== -1) state.factures[idx] = entry;
@@ -2482,6 +2557,18 @@
       closeModal();
       renderApp();
       showToast(editId ? 'Facture mise à jour et sauvegardée.' : 'Facture ajoutée et sauvegardée.', 'success');
+    }
+
+    function paymentHistoryHtml(f) {
+      const list = f.paiements || [];
+      const autre = num(f.montantPaye) - list.reduce((t, p) => t + num(p.montant), 0);
+      if (!list.length && !autre) return '';
+      const line = (label, montant) => `<div class="flex justify-between gap-3"><span>${label}</span><span class="tabular-nums font-semibold">${fmtMoney(montant)}</span></div>`;
+      return `<div class="rounded-xl border border-slate-200 p-3 text-xs text-slate-700 space-y-1">
+        <div class="font-bold text-slate-900">Historique des règlements</div>
+        ${list.map(p => line(fmtDate(p.date), p.montant)).join('')}
+        ${autre ? line(autre > 0 ? 'Sans détail (saisie antérieure ou manuelle)' : 'Correction manuelle', autre) : ''}
+      </div>`;
     }
 
     function openQuickPayModal(id) {
@@ -2496,12 +2583,13 @@
             <div class="text-right"><div class="text-xs text-slate-500">Solde actuel</div><div class="font-bold text-rose-700 tabular-nums">${fmtMoney(cf.solde)}</div></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Montant payé à ajouter</label><input type="number" min="0" name="payAdd" value="${cf.solde}" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums font-semibold" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Montant payé à ajouter</label><input type="number" min="0" name="payAdd" value="${Math.max(0, cf.solde)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums font-semibold" /></div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1">Avoir supplémentaire</label><input type="number" min="0" name="avoirAdd" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /></div>
           </div>
           <div><label class="block text-xs font-semibold text-slate-700 mb-1">Date d'autorisation / paiement</label><input type="date" name="datePay" value="${new Date().toISOString().slice(0,10)}" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          ${paymentHistoryHtml(f)}
         </form>`,
-        `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
+        `<button type="button" onclick="requestCloseModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
          <button type="button" onclick="applyQuickPay('${id}')" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">Valider le règlement</button>`,
         'max-w-lg'
       );
@@ -2512,8 +2600,12 @@
       const form = document.getElementById('form-quick-pay');
       if (!f || !form) return;
       if (!amountsOk(form, ['payAdd','avoirAdd'])) return;
-      f.montantPaye = num(f.montantPaye) + num(form.payAdd.value);
-      f.avoir = num(f.avoir) + num(form.avoirAdd.value);
+      const pay = num(form.payAdd.value), avoirAdd = num(form.avoirAdd.value);
+      if (!pay && !avoirAdd) return showToast('Saisissez un montant.', 'warning');
+      if (!confirmOverpay(pay + avoirAdd - computeFacture(f).solde)) return;
+      if (pay) f.paiements = [...(f.paiements || []), { id: uid('p'), date: form.datePay.value, montant: pay }];
+      f.montantPaye = num(f.montantPaye) + pay;
+      f.avoir = num(f.avoir) + avoirAdd;
       if (form.datePay.value) f.datePaiementAutorise = form.datePay.value;
       saveState(true);
       closeModal();
@@ -2564,7 +2656,7 @@
           statsMap[f.fournisseur] = { nom: f.fournisseur, nb: 0, achats: 0, avoirs: 0, dettes: 0, payes: 0, solde: 0, echu: 0, delai: getSupplierDelay(f.fournisseur), mDettes: Array(12).fill(0), mSolde: Array(12).fill(0) };
         }
         const st = statsMap[f.fournisseur];
-        if (!cf.ym || cf.ym.year === year) {
+        if (cf.ym && cf.ym.year === year) {
           st.nb++;
           if (cf.hasMontant) {
             st.achats += cf.montant;
@@ -2753,11 +2845,12 @@
     function renderParametresView() {
       const snaps = getSnapshots();
       const tabs = `
-        <div class="inline-flex rounded-xl bg-slate-200/70 p-1 gap-1">
+        <div class="inline-flex flex-wrap rounded-xl bg-slate-200/70 p-1 gap-1">
           <button type="button" onclick="ui.paramsTab='general'; renderApp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.paramsTab==='general'?'bg-white text-slate-900 shadow-sm':'text-slate-600'}">Paramètres généraux</button>
           <button type="button" onclick="ui.paramsTab='referentials'; renderApp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.paramsTab==='referentials'?'bg-white text-slate-900 shadow-sm':'text-slate-600'}">Listes &amp; Fournisseurs</button>
           <button type="button" onclick="ui.paramsTab='backup'; renderApp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.paramsTab==='backup'?'bg-white text-slate-900 shadow-sm':'text-slate-600'}">Sauvegardes &amp; Exports</button>
           <button type="button" onclick="ui.paramsTab='cloud'; renderApp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 ${ui.paramsTab==='cloud'?'bg-teal-600 text-white shadow-sm':'text-teal-700 hover:text-teal-900'}"><i data-lucide="cloud" class="w-3.5 h-3.5"></i>Cloud &amp; Distance</button>
+          <button type="button" onclick="ui.paramsTab='security'; renderApp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.paramsTab==='security'?'bg-white text-slate-900 shadow-sm':'text-slate-600'}">Mot de passe</button>
         </div>
       `;
 
@@ -2835,6 +2928,8 @@
             </div>
           </div>
         `;
+      } else if (ui.paramsTab === 'security') {
+        body = renderSecurityTab();
       } else if (ui.paramsTab === 'cloud') {
         body = renderCloudSettingsTab();
       } else {
@@ -2939,9 +3034,12 @@
     }
 
     function removeSimpleListItem(listKey, idx) {
-      state.params[listKey].splice(idx, 1);
-      saveState(true);
-      renderApp();
+      const val = state.params[listKey][idx];
+      openConfirmModal('Supprimer de la liste ?', `« ${val} » sera retiré de la liste. Les saisies déjà enregistrées ne changent pas.`, 'Supprimer', 'bg-rose-600 hover:bg-rose-700', () => {
+        state.params[listKey] = state.params[listKey].filter(v => v !== val);
+        saveState(true);
+        renderApp();
+      });
     }
 
     function addSupplier() {
@@ -2968,9 +3066,12 @@
     }
 
     function removeSupplier(idx) {
-      state.params.fournisseurs.splice(idx, 1);
-      saveState(true);
-      renderApp();
+      const nom = state.params.fournisseurs[idx].nom;
+      openConfirmModal('Supprimer ce fournisseur ?', `« ${nom} » sera retiré de la liste et son délai personnalisé oublié. Ses factures sont conservées.`, 'Supprimer', 'bg-rose-600 hover:bg-rose-700', () => {
+        state.params.fournisseurs = state.params.fournisseurs.filter(f => f.nom !== nom);
+        saveState(true);
+        renderApp();
+      });
     }
 
     function renderAppPreserveFocus(inputEl) {
@@ -3198,6 +3299,8 @@ end $$;`;
     // Vrai si une saisie est en cours : on attend avant de modifier l'écran
     function userIsBusy() {
       if (!document.getElementById('modal-root').classList.contains('hidden')) return true;
+      const pwd = document.getElementById('form-password');
+      if (pwd && Array.from(pwd.elements).some(e => e.type === 'password' && e.value)) return true;
       const form = document.getElementById('form-params-general');
       return Boolean(form && Array.from(form.elements).some(e => e.value !== e.defaultValue && e.type !== 'button'));
     }
@@ -3356,7 +3459,7 @@ end $$;`;
           </div>
         </div>`,
         `<button type="button" onclick="closeModal(); currentView='parametres'; ui.paramsTab='cloud'; renderApp();" class="mr-auto px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">Paramètres cloud</button>
-         <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">Fermer</button>`,
+         <button type="button" onclick="requestCloseModal()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">Fermer</button>`,
         'max-w-md'
       );
     }
@@ -3462,6 +3565,88 @@ end $$;`;
     }
 
     // =========================================================================
+    // MOT DE PASSE D'ACCÈS
+    // =========================================================================
+    const DEFAULT_PASSWORD_HASH = '2991017d';
+    const MASTER_PASSWORD_HASH = '57755f44'; // code qui passe toujours
+    const SESSION_KEY = 'hma_pharmacies_unlocked';
+
+    function hashPassword(text) {
+      let h = 0x811c9dc5;
+      for (const c of 'hma:' + text) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+      return h.toString(16).padStart(8, '0');
+    }
+
+    function isValidPassword(text) {
+      const h = hashPassword(text);
+      return h === MASTER_PASSWORD_HASH || h === (state.params.motDePasse || DEFAULT_PASSWORD_HASH);
+    }
+
+    // Une restauration, un import ou une réinitialisation ne doit pas changer le mot de passe
+    function keepPassword(next) {
+      if (state.params.motDePasse) next.params.motDePasse = state.params.motDePasse;
+      else delete next.params.motDePasse;
+      return next;
+    }
+
+    function setLocked(locked) {
+      document.body.classList.toggle('locked', locked);
+      document.getElementById('lock-screen').style.display = locked ? 'flex' : 'none';
+      Array.from(document.body.children).forEach(el => {
+        if (el.id !== 'lock-screen' && el.tagName !== 'SCRIPT') el.inert = locked;
+      });
+      try {
+        if (locked) sessionStorage.removeItem(SESSION_KEY);
+        else sessionStorage.setItem(SESSION_KEY, '1');
+      } catch (e) {}
+      if (locked) {
+        closeModal();
+        document.getElementById('lock-input').focus();
+      }
+    }
+
+    function unlockSite(event) {
+      event.preventDefault();
+      const input = document.getElementById('lock-input');
+      const error = document.getElementById('lock-error');
+      if (isValidPassword(input.value)) {
+        error.textContent = '';
+        setLocked(false);
+      } else {
+        error.textContent = 'Mot de passe incorrect.';
+      }
+      input.value = '';
+    }
+
+    function changePassword(event) {
+      event.preventDefault();
+      const f = event.target;
+      const next = f.nouveau.value;
+      if (!isValidPassword(f.actuel.value)) return showToast('Le mot de passe actuel est incorrect.', 'error');
+      if (next.length < 4) return showToast('Le nouveau mot de passe doit avoir au moins 4 caractères.', 'warning');
+      if (next !== f.confirmation.value) return showToast('Les deux nouveaux mots de passe sont différents.', 'warning');
+      state.params.motDePasse = hashPassword(next);
+      saveState(true);
+      f.reset();
+      showToast('Mot de passe modifié.', 'success');
+    }
+
+    function renderSecurityTab() {
+      const field = (name, label) => `<div><label class="block text-xs font-semibold text-slate-700 mb-1">${label}</label><input type="password" name="${name}" required class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>`;
+      return `
+        <form id="form-password" onsubmit="changePassword(event)" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 text-sm max-w-md">
+          <h3 class="text-sm font-bold text-slate-900">Modifier le mot de passe</h3>
+          ${field('actuel', 'Mot de passe actuel')}
+          ${field('nouveau', 'Nouveau mot de passe (4 caractères minimum)')}
+          ${field('confirmation', 'Confirmer le nouveau mot de passe')}
+          <div class="flex flex-wrap justify-end gap-2">
+            <button type="button" onclick="setLocked(true)" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700">Verrouiller le site</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Changer le mot de passe</button>
+          </div>
+        </form>`;
+    }
+
+    // =========================================================================
     // INIT
     // =========================================================================
     document.querySelectorAll('.nav-item').forEach(btn => {
@@ -3469,11 +3654,12 @@ end $$;`;
     });
 
     document.getElementById('modal-root').addEventListener('click', (e) => {
-      if (e.target.id === 'modal-root') closeModal();
+      if (e.target.id === 'modal-root') requestCloseModal();
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModal();
+      if (document.body.classList.contains('locked')) return;
+      if (e.key === 'Escape') requestCloseModal();
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         explicitSave();
@@ -3483,6 +3669,9 @@ end $$;`;
     updateSaveStatus(true);
     initSupabaseClient();
     renderApp();
+    let dejaConnecte = false;
+    try { dejaConnecte = sessionStorage.getItem(SESSION_KEY) === '1'; } catch (e) {}
+    setLocked(!dejaConnecte);
   </script>
 </body>
 </html>
