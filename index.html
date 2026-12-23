@@ -2950,9 +2950,15 @@
 
 
     // =========================================================================
-    // CLOUD SYNC & REMOTE AUTH (Supabase — optional, safe fallback to local)
+    // CLOUD SYNC & REMOTE AUTH (Supabase — préconfiguré & synchronisation auto)
     // =========================================================================
     const CLOUD_CONFIG_KEY = 'hma_pharmacies_cloud_cfg_v1';
+    const DEFAULT_CLOUD_CONFIG = {
+      url: 'https://zcpirlkyjmkmxceqivpo.supabase.co',
+      anonKey: 'sb_publishable_ZZzytpdqEZjU1spOdQJ8zg_zjO-bNwZ',
+      workspaceId: 'hma_principal',
+      autoSync: true
+    };
     const CLOUD_SQL_SCHEMA = `-- À exécuter une seule fois dans Supabase > SQL Editor
 create table if not exists public.hma_app_state (
   workspace_id text primary key,
@@ -2998,14 +3004,14 @@ create policy "HMA authenticated update"
         if (raw) {
           const parsed = JSON.parse(raw);
           return {
-            url: (parsed.url || '').trim(),
-            anonKey: (parsed.anonKey || '').trim(),
-            workspaceId: (parsed.workspaceId || 'hma_principal').trim() || 'hma_principal',
+            url: (parsed.url || DEFAULT_CLOUD_CONFIG.url).trim(),
+            anonKey: (parsed.anonKey || DEFAULT_CLOUD_CONFIG.anonKey).trim(),
+            workspaceId: (parsed.workspaceId || DEFAULT_CLOUD_CONFIG.workspaceId).trim() || DEFAULT_CLOUD_CONFIG.workspaceId,
             autoSync: parsed.autoSync !== false
           };
         }
       } catch (e) {}
-      return { url: '', anonKey: '', workspaceId: 'hma_principal', autoSync: true };
+      return { ...DEFAULT_CLOUD_CONFIG };
     }
 
     function saveCloudCfg(cfg) {
@@ -3046,6 +3052,10 @@ create policy "HMA authenticated update"
           cloudState.status = cloudUser ? 'synced' : 'offline';
           updateCloudUI();
         });
+        // Synchronisation automatique dès l'ouverture du site
+        if (cloudCfg.autoSync) {
+          await pullFromCloud(true);
+        }
       } catch (err) {
         cloudState.status = 'error';
         cloudState.lastError = err && err.message ? err.message : 'Erreur de connexion Supabase.';
@@ -3077,7 +3087,7 @@ create policy "HMA authenticated update"
     }
 
     function scheduleCloudAutoPush() {
-      if (!cloudCfg.autoSync || !sbClient || !cloudUser) return;
+      if (!cloudCfg.autoSync || !sbClient) return;
       clearTimeout(cloudPushTimer);
       cloudPushTimer = setTimeout(() => {
         pushToCloud(true);
@@ -3085,8 +3095,8 @@ create policy "HMA authenticated update"
     }
 
     async function pushToCloud(silent = false) {
-      if (!sbClient || !cloudUser) {
-        if (!silent) showToast('Connectez-vous au cloud avant de synchroniser.', 'warning');
+      if (!sbClient) {
+        if (!silent) showToast('Supabase non initialisé.', 'warning');
         return;
       }
       cloudState.status = 'syncing';
@@ -3097,7 +3107,7 @@ create policy "HMA authenticated update"
           workspace_id: cloudCfg.workspaceId,
           data: state,
           updated_at: nowIso,
-          updated_by: cloudUser.email || 'utilisateur'
+          updated_by: (cloudUser && cloudUser.email) ? cloudUser.email : 'utilisateur'
         };
         const { error } = await sbClient.from('hma_app_state').upsert(payload, { onConflict: 'workspace_id' });
         if (error) throw error;
@@ -3115,8 +3125,8 @@ create policy "HMA authenticated update"
     }
 
     async function pullFromCloud(silent = false) {
-      if (!sbClient || !cloudUser) {
-        if (!silent) showToast('Connectez-vous au cloud avant de récupérer les données.', 'warning');
+      if (!sbClient) {
+        if (!silent) showToast('Supabase non initialisé.', 'warning');
         return;
       }
       cloudState.status = 'syncing';
