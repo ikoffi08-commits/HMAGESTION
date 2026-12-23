@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HMA — Gestion Financière des Pharmacies &amp; Dettes Fournisseurs</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -36,6 +35,7 @@
       .print-break { page-break-before: always; }
     }
   </style>
+  <style id="tailwind-compile">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.inset-y-0{top:0;bottom:0}.bottom-4{bottom:1rem}.left-0{left:0}.left-3{left:.75rem}.right-4{right:1rem}.top-0{top:0}.top-2\.5{top:.625rem}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.z-\[60\]{z-index:60}.col-span-2{grid-column:span 2/span 2}.mx-auto{margin-left:auto;margin-right:auto}.-ml-2{margin-left:-.5rem}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mr-auto{margin-right:auto}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-3{margin-top:.75rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-14{height:3.5rem}.h-2{height:.5rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-44{height:11rem}.h-5{height:1.25rem}.h-56{height:14rem}.h-64{height:16rem}.h-8{height:2rem}.h-9{height:2.25rem}.max-h-72{max-height:18rem}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.w-14{width:3.5rem}.w-2{width:.5rem}.w-24{width:6rem}.w-3\.5{width:.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-64{width:16rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-2xl{max-width:42rem}.max-w-\[1440px\]{max-width:1440px}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-full{--tw-translate-x:-100%}.-translate-x-full,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.space-y-0\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.125rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.125rem*var(--tw-space-y-reverse))}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-slate-100>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249/var(--tw-divide-opacity,1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-l-4{border-left-width:4px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211/var(--tw-border-opacity,1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253/var(--tw-border-opacity,1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252/var(--tw-border-opacity,1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-slate-500{--tw-border-opacity:1;border-color:rgb(100 116 139/var(--tw-border-opacity,1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59/var(--tw-border-opacity,1))}.border-teal-200{--tw-border-opacity:1;border-color:rgb(153 246 228/var(--tw-border-opacity,1))}.border-teal-400{--tw-border-opacity:1;border-color:rgb(45 212 191/var(--tw-border-opacity,1))}.border-teal-500{--tw-border-opacity:1;border-color:rgb(20 184 166/var(--tw-border-opacity,1))}.border-white\/20{border-color:hsla(0,0%,100%,.2)}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-50\/40{background-color:rgba(255,251,235,.4)}.bg-amber-50\/70{background-color:rgba(255,251,235,.7)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6/var(--tw-bg-opacity,1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-50\/40{background-color:rgba(255,241,242,.4)}.bg-rose-50\/50{background-color:rgba(255,241,242,.5)}.bg-rose-50\/60{background-color:rgba(255,241,242,.6)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.bg-rose-700{--tw-bg-opacity:1;background-color:rgb(190 18 60/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200\/70{background-color:rgba(226,232,240,.7)}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-50\/60{background-color:rgba(248,250,252,.6)}.bg-slate-50\/70{background-color:rgba(248,250,252,.7)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/50{background-color:rgba(15,23,42,.5)}.bg-slate-900\/55{background-color:rgba(15,23,42,.55)}.bg-teal-50{--tw-bg-opacity:1;background-color:rgb(240 253 250/var(--tw-bg-opacity,1))}.bg-teal-50\/60{background-color:rgba(240,253,250,.6)}.bg-teal-600{--tw-bg-opacity:1;background-color:rgb(13 148 136/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/15{background-color:hsla(0,0%,100%,.15)}.bg-white\/95{background-color:hsla(0,0%,100%,.95)}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgba(15,23,42,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-teal-900{--tw-gradient-to:rgba(19,78,74,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#134e4a var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-teal-800{--tw-gradient-to:#115e59 var(--tw-gradient-to-position)}.p-1{padding:.25rem}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pl-2{padding-left:.5rem}.pl-9{padding-left:2.25rem}.pr-1{padding-right:.25rem}.pr-3{padding-right:.75rem}.pt-2{padding-top:.5rem}.pt-3{padding-top:.75rem}.pt-5{padding-top:1.25rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.capitalize{text-transform:capitalize}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-.025em}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249/var(--tw-text-opacity,1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-teal-100\/90{color:rgba(204,251,241,.9)}.text-teal-200{--tw-text-opacity:1;color:rgb(153 246 228/var(--tw-text-opacity,1))}.text-teal-600{--tw-text-opacity:1;color:rgb(13 148 136/var(--tw-text-opacity,1))}.text-teal-700{--tw-text-opacity:1;color:rgb(15 118 110/var(--tw-text-opacity,1))}.text-teal-800{--tw-text-opacity:1;color:rgb(17 94 89/var(--tw-text-opacity,1))}.text-teal-900{--tw-text-opacity:1;color:rgb(19 78 74/var(--tw-text-opacity,1))}.text-teal-950{--tw-text-opacity:1;color:rgb(4 47 46/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px)}.backdrop-blur,.backdrop-blur-\[1px\]{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-\[1px\]{--tw-backdrop-blur:blur(1px)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-200{transition-duration:.2s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.hover\:border-amber-300:hover{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.hover\:bg-amber-300:hover{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60/var(--tw-bg-opacity,1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-200\/70:hover{background-color:rgba(226,232,240,.7)}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.hover\:bg-slate-50\/80:hover{background-color:rgba(248,250,252,.8)}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.hover\:bg-teal-100:hover{--tw-bg-opacity:1;background-color:rgb(204 251 241/var(--tw-bg-opacity,1))}.hover\:bg-teal-50:hover{--tw-bg-opacity:1;background-color:rgb(240 253 250/var(--tw-bg-opacity,1))}.hover\:bg-teal-500:hover{--tw-bg-opacity:1;background-color:rgb(20 184 166/var(--tw-bg-opacity,1))}.hover\:bg-teal-700:hover{--tw-bg-opacity:1;background-color:rgb(15 118 110/var(--tw-bg-opacity,1))}.hover\:bg-white\/25:hover{background-color:hsla(0,0%,100%,.25)}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.hover\:text-teal-700:hover{--tw-text-opacity:1;color:rgb(15 118 110/var(--tw-text-opacity,1))}.hover\:text-teal-900:hover{--tw-text-opacity:1;color:rgb(19 78 74/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.hover\:underline:hover{text-decoration-line:underline}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-teal-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(20 184 166/var(--tw-ring-opacity,1))}@media (min-width:640px){.sm\:col-span-2{grid-column:span 2/span 2}.sm\:block{display:block}.sm\:inline{display:inline}.sm\:w-44{width:11rem}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:p-6{padding:1.5rem}.sm\:px-0{padding-left:0;padding-right:0}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}}@media (min-width:768px){.md\:col-span-1{grid-column:span 1/span 1}.md\:inline{display:inline}.md\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}}@media (min-width:1024px){.lg\:col-span-1{grid-column:span 1/span 1}.lg\:col-span-2{grid-column:span 2/span 2}.lg\:ml-64{margin-left:16rem}.lg\:hidden{display:none}.lg\:translate-x-0{--tw-translate-x:0px;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:justify-between{justify-content:space-between}}@media (min-width:1280px){.xl\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}</style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 </head>
 <body class="antialiased min-h-screen flex">
@@ -346,16 +346,44 @@
     // =========================================================================
     // PERSISTENCE (localStorage safe + snapshots + JSON export/import)
     // =========================================================================
+    function isValidData(d) {
+      return Boolean(d && d.params && Array.isArray(d.centrale) && Array.isArray(d.factures));
+    }
+
+    // Complète les champs absents et nettoie les valeurs insérées telles quelles dans la page
+    function normalizeState(d) {
+      const def = createInitialState();
+      d.params = { ...def.params, ...d.params };
+      ['modes', 'assurances', 'caissieres', 'naturesSortie', 'naturesAchat', 'fournisseurs'].forEach(k => {
+        if (!Array.isArray(d.params[k])) d.params[k] = def.params[k];
+      });
+      ['annee', 'premiereAnnee', 'toleranceEcart', 'montantMax', 'plafondSortie', 'delaiPaiementDefaut'].forEach(k => {
+        const n = Number(d.params[k]);
+        d.params[k] = Number.isFinite(n) ? n : def.params[k];
+      });
+      d.params.fournisseurs.forEach(f => {
+        if (f.delai !== null && f.delai !== undefined) f.delai = Number.isFinite(Number(f.delai)) ? Number(f.delai) : null;
+      });
+      ['centrale', 'bloc', 'reanimation', 'factures'].forEach(k => {
+        d[k] = (Array.isArray(d[k]) ? d[k] : []).filter(r => r && typeof r === 'object');
+        d[k].forEach(r => { r.id = String(r.id || '').replace(/[^\w-]/g, '') || uid(k[0]); });
+      });
+      return d;
+    }
+
     function loadState() {
+      let raw = null;
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.params && Array.isArray(parsed.centrale) && Array.isArray(parsed.factures)) {
-            return parsed;
-          }
+          if (isValidData(parsed)) return normalizeState(parsed);
         }
       } catch (e) {}
+      // Données illisibles : on en garde une copie avant de repartir de zéro
+      if (raw) {
+        try { localStorage.setItem(STORAGE_KEY + '_illisible', raw); } catch (e) {}
+      }
       return createInitialState();
     }
 
@@ -440,7 +468,7 @@
         'Restaurer',
         'bg-teal-600 hover:bg-teal-700',
         () => {
-          state = JSON.parse(JSON.stringify(found.data));
+          state = normalizeState(JSON.parse(JSON.stringify(found.data)));
           ui.selectedYear = state.params.annee || 2026;
           saveState(true);
           renderApp();
@@ -459,7 +487,6 @@
     }
 
     function exportBackupJSON() {
-      saveState(true);
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
       const dateStr = new Date().toISOString().slice(0, 10);
       downloadBlob(blob, `HMA_Pharmacies_Sauvegarde_${state.params.annee}_${dateStr}.json`);
@@ -492,9 +519,7 @@
             'bg-teal-600 hover:bg-teal-700',
             () => {
               createSnapshot('Avant import JSON', true);
-              state = parsed;
-              if (!Array.isArray(state.bloc)) state.bloc = [];
-              if (!Array.isArray(state.reanimation)) state.reanimation = [];
+              state = normalizeState(parsed);
               ui.selectedYear = state.params.annee || 2026;
               saveState(true);
               renderApp();
@@ -534,7 +559,7 @@
     function confirmResetDefault() {
       openConfirmModal(
         'Réinitialiser aux données Excel initiales ?',
-        'Un point de sauvegarde automatique sera créé avant la réinitialisation. Toutes vos modifications non exportées seront remplacées par le contenu d\'origine des deux fichiers Excel.',
+        'Un point de sauvegarde automatique sera créé avant la réinitialisation. Toutes vos modifications non exportées seront remplacées par le contenu d\'origine des deux fichiers Excel. Si la synchronisation cloud est active, les données du cloud (donc de tous les appareils) seront aussi remplacées.',
         'Réinitialiser',
         'bg-rose-600 hover:bg-rose-700',
         () => {
@@ -616,6 +641,22 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    // Garde la valeur déjà enregistrée même si elle a été retirée de la liste des paramètres
+    function withCurrent(list, current) {
+      return current && !list.includes(current) ? [...list, current] : list;
+    }
+
+    // Refuse les montants négatifs ou au-dessus du maximum autorisé
+    function amountsOk(form, names) {
+      const maxVal = num(state.params.montantMax) || 10000000;
+      for (const k of names) {
+        const v = num(form[k].value);
+        if (v < 0) { showToast('Les montants négatifs ne sont pas autorisés.', 'error'); return false; }
+        if (v > maxVal) { showToast(`Montant dépassant le plafond autorisé (${fmtMoney(maxVal)}).`, 'error'); return false; }
+      }
+      return true;
     }
 
     function num(v) {
@@ -700,7 +741,7 @@
       if (f && f.delai !== null && f.delai !== '' && Number.isFinite(Number(f.delai))) {
         return Number(f.delai);
       }
-      return num(state.params.delaiPaiementDefaut || 30);
+      return num(state.params.delaiPaiementDefaut ?? 30);
     }
 
     function getInvoiceRefCounts() {
@@ -1331,7 +1372,7 @@
                         <td class="px-3 py-2.5 text-right tabular-nums">${fmtNum(r.especes)}</td>
                         <td class="px-3 py-2.5 text-right tabular-nums">${fmtNum(r.mobileMoney)}</td>
                         <td class="px-3 py-2.5 text-right tabular-nums font-semibold bg-slate-50">${fmtNum(c.totalEnc)}</td>
-                        <td class="px-3 py-2.5 text-right tabular-nums font-semibold bg-slate-50" title="${aLabels[0]}: ${fmtNum(r.assur1)} | ${aLabels[1]}: ${fmtNum(r.assur2)} | ${aLabels[2]}: ${fmtNum(r.assur3)}">${fmtNum(c.totalAssur)}</td>
+                        <td class="px-3 py-2.5 text-right tabular-nums font-semibold bg-slate-50" title="${escapeHtml(aLabels[0])}: ${fmtNum(r.assur1)} | ${escapeHtml(aLabels[1])}: ${fmtNum(r.assur2)} | ${escapeHtml(aLabels[2])}: ${fmtNum(r.assur3)}">${fmtNum(c.totalAssur)}</td>
                         <td class="px-3 py-2.5 text-right tabular-nums">${fmtNum(r.sortieMontant)}</td>
                         <td class="px-3 py-2.5 text-right tabular-nums" title="${escapeHtml(r.factureRef || '')}">${fmtNum(r.factureMontant)}</td>
                         <td class="px-3 py-2.5 text-right tabular-nums font-bold bg-teal-50/60 text-teal-900">${fmtNum(c.cashAVerser)}</td>
@@ -1371,7 +1412,7 @@
       const a = state.params.assurances;
       const openInvoices = state.factures.filter(f => {
         const cf = computeFacture(f);
-        return cf.hasMontant && cf.solde > 0;
+        return (cf.hasMontant && cf.solde > 0) || f.id === r.factureId;
       });
 
       const body = `
@@ -1385,7 +1426,7 @@
               <label class="block text-xs font-semibold text-slate-700 mb-1">Caissière</label>
               <select name="caissiere" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none">
                 <option value="">— Sélectionner —</option>
-                ${state.params.caissieres.map(c => `<option value="${escapeHtml(c)}" ${r.caissiere===c?'selected':''}>${escapeHtml(c)}</option>`).join('')}
+                ${withCurrent(state.params.caissieres, r.caissiere).map(c => `<option value="${escapeHtml(c)}" ${r.caissiere===c?'selected':''}>${escapeHtml(c)}</option>`).join('')}
               </select>
             </div>
           </div>
@@ -1414,7 +1455,7 @@
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sortie — Nature</label>
               <select name="sortieNature" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs">
                 <option value="">Aucune</option>
-                ${state.params.naturesSortie.map(n => `<option value="${escapeHtml(n)}" ${r.sortieNature===n?'selected':''}>${escapeHtml(n)}</option>`).join('')}
+                ${withCurrent(state.params.naturesSortie, r.sortieNature).map(n => `<option value="${escapeHtml(n)}" ${r.sortieNature===n?'selected':''}>${escapeHtml(n)}</option>`).join('')}
               </select>
             </div>
             <div>
@@ -1496,16 +1537,34 @@
       out.textContent = fmtMoney(cash);
     }
 
-    function saveCentraleModal(editId) {
-      const form = document.getElementById('form-centrale');
-      const maxVal = num(state.params.montantMax || 10000000);
-      const fieldsToCheck = ['especes','caisseDirecte','postPaiement','mobileMoney','assur1','assur2','assur3','sortieMontant','factureMontant'];
-      for (const k of fieldsToCheck) {
-        if (num(form[k].value) > maxVal) {
-          showToast(`Montant dépassant le plafond autorisé (${fmtMoney(maxVal)}).`, 'error');
-          return;
+    // Montant que la ligne de caisse a déjà reporté sur la facture liée
+    function appliedPayment(row) {
+      if (!row) return null;
+      if (row.factureApplique !== undefined) return row.factureApplique;
+      return row.factureId && num(row.factureMontant) > 0 ? { id: row.factureId, montant: num(row.factureMontant) } : null;
+    }
+
+    function syncLinkedInvoice(oldRow, newRow) {
+      const before = appliedPayment(oldRow);
+      if (before) {
+        const inv = state.factures.find(f => f.id === before.id);
+        if (inv) inv.montantPaye = Math.max(0, num(inv.montantPaye) - num(before.montant));
+      }
+      if (!newRow) return;
+      newRow.factureApplique = null;
+      if (newRow.factureId && newRow.factureMontant > 0) {
+        const inv = state.factures.find(f => f.id === newRow.factureId);
+        if (inv) {
+          inv.montantPaye = num(inv.montantPaye) + newRow.factureMontant;
+          if (!inv.datePaiementAutorise && newRow.date) inv.datePaiementAutorise = newRow.date;
+          newRow.factureApplique = { id: inv.id, montant: newRow.factureMontant };
         }
       }
+    }
+
+    function saveCentraleModal(editId) {
+      const form = document.getElementById('form-centrale');
+      if (!amountsOk(form, ['especes','caisseDirecte','postPaiement','mobileMoney','assur1','assur2','assur3','sortieMontant','factureMontant','montantReelVerse'])) return;
       const reelRaw = form.montantReelVerse.value.trim();
       const entry = {
         id: editId || uid('c'),
@@ -1529,16 +1588,13 @@
 
       if (editId) {
         const idx = state.centrale.findIndex(r => r.id === editId);
-        if (idx !== -1) state.centrale[idx] = entry;
-      } else {
-        state.centrale.push(entry);
-        if (entry.factureId && entry.factureMontant > 0) {
-          const inv = state.factures.find(f => f.id === entry.factureId);
-          if (inv) {
-            inv.montantPaye = num(inv.montantPaye) + entry.factureMontant;
-            if (!inv.datePaiementAutorise && entry.date) inv.datePaiementAutorise = entry.date;
-          }
+        if (idx !== -1) {
+          syncLinkedInvoice(state.centrale[idx], entry);
+          state.centrale[idx] = entry;
         }
+      } else {
+        syncLinkedInvoice(null, entry);
+        state.centrale.push(entry);
       }
 
       saveState(true);
@@ -1548,7 +1604,8 @@
     }
 
     function deleteCentraleRow(id) {
-      openConfirmModal('Supprimer cette journée ?', 'Cette ligne sera retirée du journal de la Pharmacie Centrale.', 'Supprimer', 'bg-rose-600 hover:bg-rose-700', () => {
+      openConfirmModal('Supprimer cette journée ?', 'Cette ligne sera retirée du journal de la Pharmacie Centrale. Le paiement reporté sur une facture liée sera annulé.', 'Supprimer', 'bg-rose-600 hover:bg-rose-700', () => {
+        syncLinkedInvoice(state.centrale.find(r => r.id === id), null);
         state.centrale = state.centrale.filter(r => r.id !== id);
         saveState(true);
         renderApp();
@@ -1596,7 +1653,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-lg font-bold text-slate-900">${escapeHtml(title)} — Journal quotidien</h2>
-              <p class="text-xs text-slate-500">Assurances (${a.join(', ')}) + Caisse directe. Pas de versement d'espèces sur cette unité.</p>
+              <p class="text-xs text-slate-500">Assurances (${escapeHtml(a.join(', '))}) + Caisse directe. Pas de versement d'espèces sur cette unité.</p>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="exportSimplePharmCSV('${key}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">
@@ -1617,7 +1674,7 @@
           <div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row gap-2.5">
             <div class="relative flex-1">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-              <input type="text" value="${escapeHtml(q)}" oninput="${isBloc?'ui.searchBloc':'ui.searchRea'}=this.value; renderAppPreserveFocus(this)" placeholder="Rechercher date, caissière..." class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+              <input type="text" value="${escapeHtml(isBloc ? ui.searchBloc : ui.searchRea)}" oninput="${isBloc?'ui.searchBloc':'ui.searchRea'}=this.value; renderAppPreserveFocus(this)" placeholder="Rechercher date, caissière..." class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none" />
             </div>
             <select onchange="${isBloc?'ui.monthFilterBloc':'ui.monthFilterRea'}=this.value; renderApp()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-sm bg-white">
               <option value="all" ${mf==='all'?'selected':''}>Tous les mois</option>
@@ -1689,7 +1746,7 @@
             <div><label class="block text-xs font-semibold text-slate-700 mb-1">Caissière</label>
               <select name="caissiere" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
                 <option value="">— Sélectionner —</option>
-                ${state.params.caissieres.map(c => `<option value="${escapeHtml(c)}" ${r.caissiere===c?'selected':''}>${escapeHtml(c)}</option>`).join('')}
+                ${withCurrent(state.params.caissieres, r.caissiere).map(c => `<option value="${escapeHtml(c)}" ${r.caissiere===c?'selected':''}>${escapeHtml(c)}</option>`).join('')}
               </select>
             </div>
           </div>
@@ -1707,6 +1764,7 @@
 
     function saveSimplePharmModal(key, editId) {
       const form = document.getElementById('form-simple');
+      if (!amountsOk(form, ['assur1','assur2','assur3','caisseDirecte'])) return;
       const entry = {
         id: editId || uid(key[0]),
         date: form.date.value,
@@ -2297,7 +2355,7 @@
                         <td class="px-3 py-2.5 tabular-nums">${fmtDate(f.date)}</td>
                         <td class="px-3 py-2.5 font-mono text-[11px] font-semibold text-slate-800">${escapeHtml(f.ref || '—')}</td>
                         <td class="px-3 py-2.5 font-medium text-slate-900">
-                          <button type="button" onclick="openSupplierFiche('${escapeHtml(f.fournisseur).replace(/'/g,"\\'")}')" class="hover:text-teal-700 hover:underline">${escapeHtml(f.fournisseur || '—')}</button>
+                          <button type="button" data-nom="${escapeHtml(f.fournisseur)}" onclick="openSupplierFiche(this.dataset.nom)" class="hover:text-teal-700 hover:underline">${escapeHtml(f.fournisseur || '—')}</button>
                         </td>
                         <td class="px-3 py-2.5 text-slate-600">${escapeHtml(f.nature || '—')}</td>
                         <td class="px-3 py-2.5 text-right tabular-nums">${cf.hasMontant ? fmtNum(cf.montant) : '<span class="text-rose-600 font-semibold">Manquant</span>'}</td>
@@ -2374,12 +2432,12 @@
             <div><label class="block text-xs font-semibold text-slate-700 mb-1">Fournisseur</label>
               <select name="fournisseur" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
                 <option value="">— Sélectionner —</option>
-                ${state.params.fournisseurs.map(s => `<option value="${escapeHtml(s.nom)}" ${f.fournisseur===s.nom?'selected':''}>${escapeHtml(s.nom)}</option>`).join('')}
+                ${withCurrent(state.params.fournisseurs.map(s => s.nom), f.fournisseur).map(n => `<option value="${escapeHtml(n)}" ${f.fournisseur===n?'selected':''}>${escapeHtml(n)}</option>`).join('')}
               </select>
             </div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1">Nature d'achat</label>
               <select name="nature" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
-                ${state.params.naturesAchat.map(n => `<option value="${escapeHtml(n)}" ${f.nature===n?'selected':''}>${escapeHtml(n)}</option>`).join('')}
+                ${withCurrent(state.params.naturesAchat, f.nature).map(n => `<option value="${escapeHtml(n)}" ${f.nature===n?'selected':''}>${escapeHtml(n)}</option>`).join('')}
               </select>
             </div>
           </div>
@@ -2400,6 +2458,7 @@
 
     function saveFactureModal(editId) {
       const form = document.getElementById('form-facture');
+      if (!amountsOk(form, ['montant','avoir','montantPaye'])) return;
       const mRaw = form.montant.value.trim();
       const entry = {
         id: editId || uid('f'),
@@ -2452,6 +2511,7 @@
       const f = state.factures.find(x => x.id === id);
       const form = document.getElementById('form-quick-pay');
       if (!f || !form) return;
+      if (!amountsOk(form, ['payAdd','avoirAdd'])) return;
       f.montantPaye = num(f.montantPaye) + num(form.payAdd.value);
       f.avoir = num(f.avoir) + num(form.avoirAdd.value);
       if (form.datePay.value) f.datePaiementAutorise = form.datePay.value;
@@ -2544,7 +2604,7 @@
                 <tbody class="divide-y divide-slate-100 tabular-nums">
                   ${list.map(s => `
                     <tr class="hover:bg-slate-50">
-                      <td class="px-4 py-2.5 font-semibold"><button type="button" onclick="openSupplierFiche('${escapeHtml(s.nom).replace(/'/g,"\\'")}')" class="text-teal-700 hover:underline">${escapeHtml(s.nom)}</button></td>
+                      <td class="px-4 py-2.5 font-semibold"><button type="button" data-nom="${escapeHtml(s.nom)}" onclick="openSupplierFiche(this.dataset.nom)" class="text-teal-700 hover:underline">${escapeHtml(s.nom)}</button></td>
                       <td class="px-3 py-2.5 text-center text-slate-500">${s.delai} j</td>
                       <td class="px-3 py-2.5 text-center">${s.nb}</td>
                       <td class="px-3 py-2.5 text-right">${fmtNum(s.achats)}</td>
@@ -2857,7 +2917,7 @@
       state.params.toleranceEcart = num(f.toleranceEcart.value);
       state.params.montantMax = num(f.montantMax.value) || 10000000;
       state.params.plafondSortie = num(f.plafondSortie.value);
-      state.params.delaiPaiementDefaut = num(f.delaiPaiementDefaut.value) || 30;
+      state.params.delaiPaiementDefaut = f.delaiPaiementDefaut.value.trim() === '' ? 30 : Math.max(0, num(f.delaiPaiementDefaut.value));
       for (let i = 0; i < 3; i++) state.params.assurances[i] = f['assur_' + i].value.trim() || state.params.assurances[i];
       for (let i = 0; i < 4; i++) state.params.modes[i] = f['mode_' + i].value.trim() || state.params.modes[i];
       ui.selectedYear = state.params.annee;
@@ -2965,7 +3025,13 @@ create policy "HMA public update"
   on public.hma_app_state for update
   to anon, authenticated
   using (true)
-  with check (true);`;
+  with check (true);
+
+-- Temps réel instantané
+do $$ begin
+  alter publication supabase_realtime add table public.hma_app_state;
+exception when duplicate_object then null;
+end $$;`;
 
     let cloudCfg = loadCloudCfg();
     let sbClient = null;
@@ -2982,8 +3048,8 @@ create policy "HMA public update"
         if (raw) {
           const parsed = JSON.parse(raw);
           return {
-            url: (parsed.url || DEFAULT_CLOUD_CONFIG.url).trim(),
-            anonKey: (parsed.anonKey || DEFAULT_CLOUD_CONFIG.anonKey).trim(),
+            url: (parsed.url ?? DEFAULT_CLOUD_CONFIG.url).trim(),
+            anonKey: (parsed.anonKey ?? DEFAULT_CLOUD_CONFIG.anonKey).trim(),
             workspaceId: (parsed.workspaceId || DEFAULT_CLOUD_CONFIG.workspaceId).trim() || DEFAULT_CLOUD_CONFIG.workspaceId,
             autoSync: parsed.autoSync !== false
           };
@@ -3004,8 +3070,10 @@ create policy "HMA public update"
     }
 
     async function initSupabaseClient() {
+      stopRealtime();
       if (!isCloudConfigured()) {
         sbClient = null;
+        cloudState.lastError = '';
         cloudState.status = 'local';
         updateCloudUI();
         return;
@@ -3021,8 +3089,9 @@ create policy "HMA public update"
         cloudState.status = 'synced';
         cloudState.lastError = '';
         if (cloudCfg.autoSync) {
-          await pullFromCloud(true);
+          await syncWithCloud(true);
         }
+        startRealtime();
       } catch (err) {
         cloudState.status = 'error';
         cloudState.lastError = err && err.message ? err.message : 'Erreur de connexion Supabase.';
@@ -3054,78 +3123,212 @@ create policy "HMA public update"
       if (!cloudCfg.autoSync || !sbClient) return;
       clearTimeout(cloudPushTimer);
       cloudPushTimer = setTimeout(() => {
-        pushToCloud(true);
+        syncWithCloud(true);
       }, 1200);
     }
 
-    async function pushToCloud(silent = false) {
-      if (!sbClient) {
-        if (!silent) showToast('Supabase non initialisé.', 'warning');
-        return;
+    // Synchronisation en temps réel. On garde une copie du dernier état commun (la « base »)
+    // pour fusionner les saisies de plusieurs personnes au lieu de les écraser.
+    const SYNC_BASE_KEY = 'hma_pharmacies_sync_base_v2';
+    const POLL_MS = 4000;
+    let cloudQueue = Promise.resolve();
+    let syncBase = null;
+    let lastSeenUpdate = null;
+    let realtimeChannel = null;
+    let pollTimer = null;
+
+    const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+    const stable = v => Array.isArray(v) ? '[' + v.map(stable).join(',') + ']'
+      : v && typeof v === 'object' ? '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}'
+      : JSON.stringify(v ?? null);
+    const same = (a, b) => stable(a) === stable(b);
+    const sameData = (a, b) => same({ ...a, lastSaved: null }, { ...b, lastSaved: null });
+
+    // Fusion à trois versions : ce qui n'a changé que d'un côté est repris tel quel
+    function merge3(base, local, remote, field) {
+      if (same(local, remote) || same(remote, base)) return local;
+      if (same(local, base)) return remote;
+      // Deux règlements saisis en même temps sur une facture s'additionnent
+      if ((field === 'montantPaye' || field === 'avoir') && typeof base === 'number') return remote + (local - base);
+      if (Array.isArray(local) && Array.isArray(remote)) {
+        if (field === 'modes' || field === 'assurances') return local.map((v, i) => merge3(base?.[i], v, remote[i]));
+        const keyOf = x => x && typeof x === 'object' ? (x.id || x.nom) : x;
+        const index = list => new Map((list || []).map(x => [keyOf(x), x]));
+        const B = index(base), L = index(local), R = index(remote);
+        const out = [];
+        new Set([...R.keys(), ...L.keys()]).forEach(k => {
+          const b = B.get(k), l = L.get(k), r = R.get(k);
+          if (l === undefined) { if (b === undefined || !same(r, b)) out.push(r); }
+          else if (r === undefined) { if (b === undefined || !same(l, b)) out.push(l); }
+          else out.push(merge3(b, l, r));
+        });
+        return out;
       }
-      cloudState.status = 'syncing';
-      updateCloudUI();
-      try {
-        const nowIso = new Date().toISOString();
-        const payload = {
-          workspace_id: cloudCfg.workspaceId,
-          data: state,
-          updated_at: nowIso,
-          updated_by: 'accès direct'
-        };
-        const { error } = await sbClient.from('hma_app_state').upsert(payload, { onConflict: 'workspace_id' });
-        if (error) throw error;
-        cloudState.status = 'synced';
-        cloudState.lastSync = nowIso;
-        cloudState.lastError = '';
-        if (!silent) showToast('Données envoyées vers le cloud.', 'success');
-      } catch (err) {
-        cloudState.status = 'error';
-        cloudState.lastError = err && err.message ? err.message : 'Échec de l’envoi vers le cloud.';
-        if (!silent) showToast('Erreur cloud : ' + cloudState.lastError, 'error');
+      if (local && remote && typeof local === 'object' && typeof remote === 'object') {
+        const out = {};
+        new Set([...Object.keys(remote), ...Object.keys(local)]).forEach(k => {
+          const v = merge3(base?.[k], local[k], remote[k], k);
+          if (v !== undefined) out[k] = v;
+        });
+        return out;
       }
-      updateCloudUI();
-      if (currentView === 'parametres' && ui.paramsTab === 'cloud') renderApp();
+      return local;
     }
 
-    async function pullFromCloud(silent = false) {
-      if (!sbClient) {
-        if (!silent) showToast('Supabase non initialisé.', 'warning');
+    function syncTarget() { return cloudCfg.url + '|' + cloudCfg.workspaceId; }
+
+    function getBase() {
+      if (syncBase && syncBase.target === syncTarget()) return syncBase.data;
+      try {
+        const saved = JSON.parse(localStorage.getItem(SYNC_BASE_KEY));
+        if (saved && saved.target === syncTarget()) { syncBase = saved; return saved.data; }
+      } catch (e) {}
+      return null;
+    }
+
+    function setBase(data) {
+      syncBase = { target: syncTarget(), data: clone(data) };
+      try { localStorage.setItem(SYNC_BASE_KEY, JSON.stringify(syncBase)); } catch (e) {}
+    }
+
+    // Vrai si une saisie est en cours : on attend avant de modifier l'écran
+    function userIsBusy() {
+      if (!document.getElementById('modal-root').classList.contains('hidden')) return true;
+      const form = document.getElementById('form-params-general');
+      return Boolean(form && Array.from(form.elements).some(e => e.value !== e.defaultValue && e.type !== 'button'));
+    }
+
+    async function fetchRemote() {
+      const { data, error } = await sbClient
+        .from('hma_app_state')
+        .select('data, updated_at')
+        .eq('workspace_id', cloudCfg.workspaceId)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data || !data.data) return null;
+      if (!isValidData(data.data)) throw new Error('Les données du cloud sont incomplètes ou endommagées.');
+      data.data = normalizeState(data.data);
+      return data;
+    }
+
+    // Écrit seulement si personne n'a modifié le cloud depuis notre lecture
+    async function writeRemote(data, previous) {
+      const row = { workspace_id: cloudCfg.workspaceId, data, updated_at: new Date().toISOString(), updated_by: 'accès direct' };
+      const table = sbClient.from('hma_app_state');
+      if (!previous) {
+        const { error } = await table.insert(row);
+        if (error && error.code !== '23505') throw error;
+        return error ? null : row.updated_at;
+      }
+      const { data: written, error } = await table.update(row)
+        .eq('workspace_id', cloudCfg.workspaceId)
+        .eq('updated_at', previous.updated_at)
+        .select('updated_at');
+      if (error) throw error;
+      return written && written.length ? written[0].updated_at : null;
+    }
+
+    function showData(data) {
+      const changed = !sameData(state, data);
+      state = data;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (!changed) return;
+      const active = document.activeElement;
+      if (active && active.type === 'text' && active.closest('#app-content')) renderAppPreserveFocus(active);
+      else renderApp();
+    }
+
+    async function syncOnce() {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        if (userIsBusy()) return;
+        const remote = await fetchRemote();
+        if (userIsBusy()) return;
+        const local = clone(state);
+        let base = getBase();
+        let merged = local;
+        if (remote) {
+          if (!base && (!local.lastSaved || new Date(remote.updated_at) >= new Date(local.lastSaved))) {
+            if (!sameData(local, remote.data)) createSnapshot('Avant récupération cloud', true);
+            merged = remote.data;
+          } else {
+            merged = merge3(base || { params: {}, centrale: [], bloc: [], reanimation: [], factures: [] }, local, remote.data);
+          }
+        }
+        let updatedAt = remote && remote.updated_at;
+        if (!remote || !sameData(merged, remote.data)) {
+          updatedAt = await writeRemote(merged, remote);
+          if (!updatedAt) continue; // quelqu'un a écrit entre-temps : on recommence
+        }
+        setBase(merged);
+        lastSeenUpdate = updatedAt;
+        // Conserve aussi ce qui a été saisi pendant l'envoi
+        showData(merge3(local, clone(state), merged));
+        if (!sameData(state, merged)) scheduleCloudAutoPush();
+        cloudState.status = 'synced';
+        cloudState.lastSync = new Date().toISOString();
+        cloudState.lastError = '';
         return;
       }
-      cloudState.status = 'syncing';
-      updateCloudUI();
-      try {
-        const { data, error } = await sbClient
-          .from('hma_app_state')
-          .select('data, updated_at, updated_by')
-          .eq('workspace_id', cloudCfg.workspaceId)
-          .maybeSingle();
-        if (error) throw error;
-        if (!data || !data.data) {
-          cloudState.status = 'synced';
-          if (!silent) showToast('Aucune sauvegarde distante trouvée. Cliquez sur « Envoyer vers le cloud » pour créer la première.', 'info');
-          updateCloudUI();
-          return;
+      scheduleCloudAutoPush();
+    }
+
+    // Les opérations cloud s'exécutent l'une après l'autre
+    function syncWithCloud(silent = true) {
+      if (!sbClient) {
+        if (!silent) showToast('Supabase non initialisé.', 'warning');
+        return Promise.resolve();
+      }
+      cloudQueue = cloudQueue.then(async () => {
+        if (!sbClient) return;
+        try {
+          await syncOnce();
+          if (cloudState.status !== 'synced') cloudState.status = 'synced';
+          if (!silent) showToast('Données synchronisées.', 'success');
+        } catch (err) {
+          cloudState.status = 'error';
+          cloudState.lastError = err && err.message ? err.message : 'Échec de la synchronisation.';
+          if (!silent) showToast('Erreur cloud : ' + cloudState.lastError, 'error');
         }
-        createSnapshot('Avant récupération cloud', true);
-        state = data.data;
-        if (!Array.isArray(state.bloc)) state.bloc = [];
-        if (!Array.isArray(state.reanimation)) state.reanimation = [];
-        ui.selectedYear = state.params && state.params.annee ? state.params.annee : 2026;
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-        cloudState.status = 'synced';
-        cloudState.lastSync = data.updated_at || new Date().toISOString();
-        cloudState.lastError = '';
-        renderApp();
-        if (!silent) showToast('Données récupérées depuis le cloud.', 'success');
+        updateCloudUI();
+      });
+      return cloudQueue;
+    }
+
+    // Vérification légère : on ne télécharge les données que si quelque chose a changé
+    async function checkForChanges() {
+      if (!sbClient || !cloudCfg.autoSync || document.hidden) return;
+      try {
+        const { data, error } = await sbClient.from('hma_app_state').select('updated_at').eq('workspace_id', cloudCfg.workspaceId).maybeSingle();
+        if (error) throw error;
+        const base = getBase();
+        if (cloudState.status === 'error' || !base || !sameData(state, base) || (data && data.updated_at !== lastSeenUpdate)) await syncWithCloud(true);
       } catch (err) {
         cloudState.status = 'error';
-        cloudState.lastError = err && err.message ? err.message : 'Échec de la récupération.';
-        if (!silent) showToast('Erreur cloud : ' + cloudState.lastError, 'error');
+        cloudState.lastError = err && err.message ? err.message : 'Connexion au cloud perdue.';
+        updateCloudUI();
       }
-      updateCloudUI();
     }
+
+    function stopRealtime() {
+      clearInterval(pollTimer);
+      if (realtimeChannel && sbClient) sbClient.removeChannel(realtimeChannel);
+      realtimeChannel = null;
+      lastSeenUpdate = null;
+    }
+
+    function startRealtime() {
+      if (!cloudCfg.autoSync) return;
+      // Instantané si la table est publiée dans Supabase ; sinon la vérification régulière prend le relais
+      if (typeof sbClient.channel === 'function') {
+        realtimeChannel = sbClient.channel('hma-' + cloudCfg.workspaceId)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'hma_app_state', filter: 'workspace_id=eq.' + cloudCfg.workspaceId }, () => syncWithCloud(true))
+          .subscribe();
+      }
+      pollTimer = setInterval(checkForChanges, POLL_MS);
+    }
+
+    window.addEventListener('online', checkForChanges);
+    document.addEventListener('visibilitychange', checkForChanges);
 
     function openCloudQuickModal() {
       if (!isCloudConfigured()) {
@@ -3145,8 +3348,7 @@ create policy "HMA public update"
           </div>
           ${cloudState.lastError ? `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">${escapeHtml(cloudState.lastError)}</div>` : ''}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button type="button" onclick="closeModal(); pushToCloud(false);" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Envoyer vers le cloud</button>
-            <button type="button" onclick="closeModal(); pullFromCloud(false);" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">Récupérer du cloud</button>
+            <button type="button" onclick="closeModal(); syncWithCloud(false);" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Synchroniser maintenant</button>
           </div>
         </div>`,
         `<button type="button" onclick="closeModal(); currentView='parametres'; ui.paramsTab='cloud'; renderApp();" class="mr-auto px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">Paramètres cloud</button>
@@ -3232,8 +3434,7 @@ create policy "HMA public update"
                 <div>Dernière synchronisation : <strong>${cloudState.lastSync ? formatDateTime(cloudState.lastSync) : 'non encore effectuée'}</strong></div>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="pushToCloud(false)" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Envoyer vers le cloud</button>
-                <button type="button" onclick="pullFromCloud(false)" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">Récupérer du cloud</button>
+                <button type="button" onclick="syncWithCloud(false)" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Synchroniser maintenant</button>
               </div>
               ${cloudState.lastError ? `<div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">${escapeHtml(cloudState.lastError)}</div>` : ''}
             </div>
