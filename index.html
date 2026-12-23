@@ -2989,8 +2989,8 @@
     // =========================================================================
     const CLOUD_CONFIG_KEY = 'hma_pharmacies_cloud_cfg_v1';
     const DEFAULT_CLOUD_CONFIG = {
-      url: 'https://kzlrekyhipwtrqtpowez.supabase.co',
-      anonKey: 'sb_publishable_MIqx9uzUd3s68Y_MOKzUHA_lJty5TqW',
+      url: 'https://ounuzfhbmvntwecjiwce.supabase.co',
+      anonKey: 'sb_publishable_qLEQsc3YPSkf80lG1rX9cQ_mQ3J6RX7',
       workspaceId: 'hma_principal',
       autoSync: true
     };
@@ -3047,6 +3047,10 @@ end $$;`;
         const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          if ((parsed.url || '').trim() === 'https://kzlrekyhipwtrqtpowez.supabase.co') {
+            delete parsed.url;
+            delete parsed.anonKey;
+          }
           return {
             url: (parsed.url ?? DEFAULT_CLOUD_CONFIG.url).trim(),
             anonKey: (parsed.anonKey ?? DEFAULT_CLOUD_CONFIG.anonKey).trim(),
@@ -3247,7 +3251,7 @@ end $$;`;
         let base = getBase();
         let merged = local;
         if (remote) {
-          if (!base && (!local.lastSaved || new Date(remote.updated_at) >= new Date(local.lastSaved))) {
+          if (!base && !local.lastSaved) {
             if (!sameData(local, remote.data)) createSnapshot('Avant récupération cloud', true);
             merged = remote.data;
           } else {
