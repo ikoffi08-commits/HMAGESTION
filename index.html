@@ -161,9 +161,9 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="topbar-cloud-btn" type="button" onclick="openCloudQuickModal()" title="Synchronisation cloud &amp; accès à distance" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition">
-          <i data-lucide="cloud-off" class="w-3.5 h-3.5 text-slate-400"></i>
-          <span id="topbar-cloud-label" class="hidden sm:inline">Mode local</span>
+        <button id="topbar-cloud-btn" type="button" onclick="openCloudQuickModal()" title="Synchronisation cloud &amp; accès à distance" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition">
+          <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+          <span id="topbar-cloud-label" class="hidden sm:inline">Cloud actif</span>
         </button>
         <button type="button" onclick="exportBackupJSON()" title="Télécharger une sauvegarde complète (.json)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition">
           <i data-lucide="download" class="w-3.5 h-3.5 text-teal-600"></i>
@@ -203,7 +203,7 @@
 
   <script>
     // =========================================================================
-    // CONSTANTS & INITIAL SEED DATA (extracted verbatim from user's Excel files)
+    // CONSTANTS & INITIAL SEED DATA
     // =========================================================================
     const STORAGE_KEY = 'hma_pharmacies_app_v1';
     const SNAPSHOTS_KEY = 'hma_pharmacies_snapshots_v1';
@@ -268,7 +268,6 @@
             { nom: "FUJIFILM", delai: null }
           ]
         },
-        // Donnée existante reprise de 1Gestion_Financiere_Pharmacies_HMA_corrige (1).xlsx -> Pharmacie_Centrale ligne 6
         centrale: [
           {
             id: "c_excel_r6",
@@ -292,7 +291,6 @@
         ],
         bloc: [],
         reanimation: [],
-        // Données existantes reprises de SUIVI ACHATS ET DETTES FOURNISSEURS.xlsx -> FACTURES lignes 5 & 119
         factures: [
           {
             id: "f_excel_r5",
@@ -326,7 +324,7 @@
     let state = loadState();
     let currentView = 'dashboard';
     let ui = {
-      selectedMonth: 0, // 0 = janvier
+      selectedMonth: 0,
       selectedYear: state.params.annee || 2026,
       searchCentrale: '',
       monthFilterCentrale: 'all',
@@ -339,9 +337,9 @@
       monthFilterFactures: 'all',
       fournisseurFilterFactures: 'all',
       etatFilterFactures: 'all',
-      fournisseursTab: 'classement', // classement | fiche | evolution
+      fournisseursTab: 'classement',
       selectedFournisseurFiche: 'TEDIS',
-      paramsTab: 'general' // general | referentials | backup
+      paramsTab: 'general'
     };
     let charts = {};
 
@@ -357,9 +355,7 @@
             return parsed;
           }
         }
-      } catch (e) {
-        // localStorage unavailable or corrupted
-      }
+      } catch (e) {}
       return createInitialState();
     }
 
@@ -632,7 +628,7 @@
     }
 
     // =========================================================================
-    // BUSINESS LOGIC & COMPUTED METRICS (Exact Excel formulas)
+    // BUSINESS LOGIC & COMPUTED METRICS
     // =========================================================================
     function getDateCounts(rows) {
       const counts = {};
@@ -1036,7 +1032,6 @@
 
       return `
         <div class="space-y-6">
-          <!-- Welcome & Quick Actions Banner -->
           <div class="bg-gradient-to-r from-slate-900 via-teal-900 to-teal-800 rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div class="space-y-1">
               <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-teal-200">
@@ -1064,7 +1059,6 @@
             </div>
           </div>
 
-          <!-- KPI Cards Row -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
               <div class="flex items-center justify-between">
@@ -1105,7 +1099,6 @@
             </div>
           </div>
 
-          <!-- Charts Row -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
               <div class="flex items-center justify-between mb-3">
@@ -1128,7 +1121,6 @@
             </div>
           </div>
 
-          <!-- Alerts Preview -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
               <h3 class="text-sm font-bold text-slate-900">Alertes &amp; vérifications prioritaires</h3>
@@ -1285,7 +1277,6 @@
             </div>
           </div>
 
-          <!-- Summary Strip -->
           <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
             <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] text-slate-500">Total encaissements</div><div class="text-sm sm:text-base font-bold tabular-nums text-slate-900 mt-0.5">${fmtMoney(tEnc)}</div></div>
             <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] text-slate-500">Total assurances</div><div class="text-sm sm:text-base font-bold tabular-nums text-slate-900 mt-0.5">${fmtMoney(tAss)}</div></div>
@@ -1294,7 +1285,6 @@
             <div class="bg-white rounded-xl border border-slate-200 p-3.5 col-span-2 md:col-span-1"><div class="text-[11px] text-slate-500">Réel versé</div><div class="text-sm sm:text-base font-bold tabular-nums text-slate-900 mt-0.5">${fmtMoney(tReel)}</div></div>
           </div>
 
-          <!-- Filters -->
           <div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row gap-2.5">
             <div class="relative flex-1">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
@@ -1311,7 +1301,6 @@
             </select>
           </div>
 
-          <!-- Table -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="overflow-x-auto scrollbar-thin">
               <table class="w-full text-xs text-left whitespace-nowrap">
@@ -1543,7 +1532,6 @@
         if (idx !== -1) state.centrale[idx] = entry;
       } else {
         state.centrale.push(entry);
-        // Si rattachée à une facture ouverte, proposer l'imputation sur la facture
         if (entry.factureId && entry.factureMontant > 0) {
           const inv = state.factures.find(f => f.id === entry.factureId);
           if (inv) {
@@ -1845,7 +1833,6 @@
             </div>
           </div>
 
-          <!-- Table 1 -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase text-slate-700">1. Performance financière par unité</div>
             <div class="overflow-x-auto">
@@ -1893,7 +1880,6 @@
             </div>
           </div>
 
-          <!-- Tables 2 & 3 -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
               <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase text-slate-700">2. Ventilation par assurance</div>
@@ -1927,7 +1913,6 @@
             </div>
           </div>
 
-          <!-- Tables 4 & 5 -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
               <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase text-slate-700">4. Suivi des versements par caissière</div>
@@ -2249,7 +2234,6 @@
             </div>
           </div>
 
-          <!-- KPI Strip -->
           <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
             <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] text-slate-500">Achats totaux</div><div class="text-sm sm:text-base font-bold tabular-nums text-slate-900 mt-0.5">${fmtMoney(totAchats)}</div></div>
             <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] text-slate-500">Avoirs reçus</div><div class="text-sm sm:text-base font-bold tabular-nums text-slate-700 mt-0.5">${fmtMoney(totAvoirs)}</div></div>
@@ -2258,12 +2242,10 @@
             <div class="bg-white rounded-xl border border-rose-200 bg-rose-50/40 p-3.5 col-span-2 lg:col-span-1"><div class="text-[11px] text-rose-700 font-semibold">Dont solde échu</div><div class="text-sm sm:text-base font-bold tabular-nums text-rose-700 mt-0.5">${fmtMoney(totEchu)}</div></div>
           </div>
 
-          <!-- Chart -->
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
             <div class="relative h-56"><canvas id="chart-factures-mensuel"></canvas></div>
           </div>
 
-          <!-- Search & Filters -->
           <div class="bg-white rounded-xl border border-slate-200 p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             <div class="relative">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
@@ -2287,7 +2269,6 @@
             </select>
           </div>
 
-          <!-- Invoices Table -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="overflow-x-auto scrollbar-thin">
               <table class="w-full text-xs text-left whitespace-nowrap">
@@ -2751,7 +2732,6 @@
       } else if (ui.paramsTab === 'referentials') {
         body = `
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <!-- Caissières -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
               <h3 class="text-sm font-bold text-slate-900">Caissières (${state.params.caissieres.length})</h3>
               <div class="flex gap-2">
@@ -2763,7 +2743,6 @@
               </div>
             </div>
 
-            <!-- Natures de sortie -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
               <h3 class="text-sm font-bold text-slate-900">Natures de sortie (${state.params.naturesSortie.length})</h3>
               <div class="flex gap-2">
@@ -2775,7 +2754,6 @@
               </div>
             </div>
 
-            <!-- Fournisseurs -->
             <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
               <h3 class="text-sm font-bold text-slate-900">Fournisseurs &amp; délais personnalisés (${state.params.fournisseurs.length})</h3>
               <div class="flex flex-col sm:flex-row gap-2">
@@ -2935,9 +2913,7 @@
       renderApp();
     }
 
-    // Keep focus smooth when typing in search boxes
     function renderAppPreserveFocus(inputEl) {
-      const val = inputEl.value;
       const start = inputEl.selectionStart;
       const placeholder = inputEl.placeholder;
       renderApp();
@@ -2948,14 +2924,13 @@
       }
     }
 
-
     // =========================================================================
-    // CLOUD SYNC & REMOTE AUTH (Supabase — préconfiguré & synchronisation auto)
+    // CLOUD SYNC DIRECTE (Supabase — sans authentification requise)
     // =========================================================================
     const CLOUD_CONFIG_KEY = 'hma_pharmacies_cloud_cfg_v1';
     const DEFAULT_CLOUD_CONFIG = {
-      url: 'https://zcpirlkyjmkmxceqivpo.supabase.co',
-      anonKey: 'sb_publishable_ZZzytpdqEZjU1spOdQJ8zg_zjO-bNwZ',
+      url: 'https://kzlrekyhipwtrqtpowez.supabase.co',
+      anonKey: 'sb_publishable_MIqx9uzUd3s68Y_MOKzUHA_lJty5TqW',
       workspaceId: 'hma_principal',
       autoSync: true
     };
@@ -2970,29 +2945,32 @@ create table if not exists public.hma_app_state (
 alter table public.hma_app_state enable row level security;
 
 drop policy if exists "HMA authenticated read" on public.hma_app_state;
-create policy "HMA authenticated read"
+drop policy if exists "HMA authenticated insert" on public.hma_app_state;
+drop policy if exists "HMA authenticated update" on public.hma_app_state;
+
+drop policy if exists "HMA public read" on public.hma_app_state;
+create policy "HMA public read"
   on public.hma_app_state for select
-  to authenticated
+  to anon, authenticated
   using (true);
 
-drop policy if exists "HMA authenticated insert" on public.hma_app_state;
-create policy "HMA authenticated insert"
+drop policy if exists "HMA public insert" on public.hma_app_state;
+create policy "HMA public insert"
   on public.hma_app_state for insert
-  to authenticated
+  to anon, authenticated
   with check (true);
 
-drop policy if exists "HMA authenticated update" on public.hma_app_state;
-create policy "HMA authenticated update"
+drop policy if exists "HMA public update" on public.hma_app_state;
+create policy "HMA public update"
   on public.hma_app_state for update
-  to authenticated
+  to anon, authenticated
   using (true)
   with check (true);`;
 
     let cloudCfg = loadCloudCfg();
     let sbClient = null;
-    let cloudUser = null;
     let cloudState = {
-      status: 'local', // local | offline | syncing | synced | error
+      status: 'local', // local | syncing | synced | error
       lastSync: null,
       lastError: ''
     };
@@ -3028,7 +3006,6 @@ create policy "HMA authenticated update"
     async function initSupabaseClient() {
       if (!isCloudConfigured()) {
         sbClient = null;
-        cloudUser = null;
         cloudState.status = 'local';
         updateCloudUI();
         return;
@@ -3040,19 +3017,9 @@ create policy "HMA authenticated update"
         return;
       }
       try {
-        sbClient = window.supabase.createClient(cloudCfg.url, cloudCfg.anonKey, {
-          auth: { persistSession: true, autoRefreshToken: true }
-        });
-        const { data } = await sbClient.auth.getSession();
-        cloudUser = data && data.session ? data.session.user : null;
-        cloudState.status = cloudUser ? 'synced' : 'offline';
+        sbClient = window.supabase.createClient(cloudCfg.url, cloudCfg.anonKey);
+        cloudState.status = 'synced';
         cloudState.lastError = '';
-        sbClient.auth.onAuthStateChange((_event, session) => {
-          cloudUser = session ? session.user : null;
-          cloudState.status = cloudUser ? 'synced' : 'offline';
-          updateCloudUI();
-        });
-        // Synchronisation automatique dès l'ouverture du site
         if (cloudCfg.autoSync) {
           await pullFromCloud(true);
         }
@@ -3070,9 +3037,6 @@ create policy "HMA authenticated update"
       if (!isCloudConfigured()) {
         btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-medium transition';
         lbl.textContent = 'Mode local';
-      } else if (!cloudUser) {
-        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition';
-        lbl.textContent = 'Connexion cloud';
       } else if (cloudState.status === 'syncing') {
         btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-sky-300 bg-sky-50 text-sky-800 text-xs font-semibold transition';
         lbl.textContent = 'Sync...';
@@ -3107,7 +3071,7 @@ create policy "HMA authenticated update"
           workspace_id: cloudCfg.workspaceId,
           data: state,
           updated_at: nowIso,
-          updated_by: (cloudUser && cloudUser.email) ? cloudUser.email : 'utilisateur'
+          updated_by: 'accès direct'
         };
         const { error } = await sbClient.from('hma_app_state').upsert(payload, { onConflict: 'workspace_id' });
         if (error) throw error;
@@ -3140,7 +3104,7 @@ create policy "HMA authenticated update"
         if (error) throw error;
         if (!data || !data.data) {
           cloudState.status = 'synced';
-          if (!silent) showToast('Aucune sauvegarde distante trouvée pour cet espace. Cliquez sur « Envoyer vers le cloud » pour créer la première.', 'info');
+          if (!silent) showToast('Aucune sauvegarde distante trouvée. Cliquez sur « Envoyer vers le cloud » pour créer la première.', 'info');
           updateCloudUI();
           return;
         }
@@ -3163,53 +3127,6 @@ create policy "HMA authenticated update"
       updateCloudUI();
     }
 
-    async function cloudSignIn(email, password) {
-      if (!sbClient) { showToast('Configurez d’abord l’URL et la clé Supabase.', 'warning'); return; }
-      try {
-        const { data, error } = await sbClient.auth.signInWithPassword({ email: email.trim(), password });
-        if (error) throw error;
-        cloudUser = data.user;
-        cloudState.status = 'synced';
-        cloudState.lastError = '';
-        showToast(`Connecté en tant que ${cloudUser.email}`, 'success');
-        closeModal();
-        await pullFromCloud(false);
-        renderApp();
-      } catch (err) {
-        showToast('Connexion refusée : ' + (err.message || 'Vérifiez vos identifiants.'), 'error');
-      }
-    }
-
-    async function cloudSignUp(email, password) {
-      if (!sbClient) { showToast('Configurez d’abord l’URL et la clé Supabase.', 'warning'); return; }
-      try {
-        const { data, error } = await sbClient.auth.signUp({ email: email.trim(), password });
-        if (error) throw error;
-        if (data.session && data.user) {
-          cloudUser = data.user;
-          cloudState.status = 'synced';
-          showToast('Compte créé et connecté.', 'success');
-          closeModal();
-          renderApp();
-        } else {
-          showToast('Compte créé ! Vérifiez votre email pour confirmer votre inscription.', 'info');
-        }
-      } catch (err) {
-        showToast('Inscription impossible : ' + (err.message || 'Erreur inconnue.'), 'error');
-      }
-    }
-
-    async function cloudSignOut() {
-      if (sbClient) {
-        try { await sbClient.auth.signOut(); } catch (e) {}
-      }
-      cloudUser = null;
-      cloudState.status = isCloudConfigured() ? 'offline' : 'local';
-      updateCloudUI();
-      if (currentView === 'parametres' && ui.paramsTab === 'cloud') renderApp();
-      showToast('Déconnecté du cloud.', 'info');
-    }
-
     function openCloudQuickModal() {
       if (!isCloudConfigured()) {
         currentView = 'parametres';
@@ -3218,29 +3135,13 @@ create policy "HMA authenticated update"
         showToast('Configurez Supabase dans « Cloud & Distance » pour activer la sync.', 'info');
         return;
       }
-      if (!cloudUser) {
-        openModal(
-          'Connexion Cloud — HMA Pharmacies',
-          `<form id="form-cloud-login" class="space-y-4 text-sm">
-            <p class="text-xs text-slate-600">Connectez-vous pour synchroniser automatiquement vos journées et factures entre tous vos appareils.</p>
-            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Email</label><input type="email" name="email" required placeholder="pharmacie@exemple.com" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mot de passe</label><input type="password" name="password" required placeholder="••••••••" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div class="text-[11px] text-slate-500">Espace : <strong>${escapeHtml(cloudCfg.workspaceId)}</strong></div>
-          </form>`,
-          `<button type="button" onclick="closeModal(); currentView='parametres'; ui.paramsTab='cloud'; renderApp();" class="mr-auto text-xs font-semibold text-slate-600 hover:text-slate-900">Configurer</button>
-           <button type="button" onclick="const f=document.getElementById('form-cloud-login'); cloudSignUp(f.email.value, f.password.value);" class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">Créer un compte</button>
-           <button type="button" onclick="const f=document.getElementById('form-cloud-login'); cloudSignIn(f.email.value, f.password.value);" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Se connecter</button>`,
-          'max-w-md'
-        );
-        return;
-      }
       openModal(
-        'Synchronisation Cloud active',
+        'Synchronisation Cloud directe active',
         `<div class="space-y-3 text-sm">
           <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs">
-            <div>Connecté : <strong>${escapeHtml(cloudUser.email || '')}</strong></div>
+            <div>Mode : <strong>Accès direct automatique (sans mot de passe)</strong></div>
             <div class="mt-0.5">Espace partagé : <strong>${escapeHtml(cloudCfg.workspaceId)}</strong></div>
-            <div class="mt-0.5">Dernière sync : <strong>${cloudState.lastSync ? formatDateTime(cloudState.lastSync) : 'pas encore synchronisé'}</strong></div>
+            <div class="mt-0.5">Dernière sync : <strong>${cloudState.lastSync ? formatDateTime(cloudState.lastSync) : 'synchronisation en cours...'}</strong></div>
           </div>
           ${cloudState.lastError ? `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">${escapeHtml(cloudState.lastError)}</div>` : ''}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -3248,8 +3149,7 @@ create policy "HMA authenticated update"
             <button type="button" onclick="closeModal(); pullFromCloud(false);" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">Récupérer du cloud</button>
           </div>
         </div>`,
-        `<button type="button" onclick="closeModal(); cloudSignOut();" class="mr-auto px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50">Se déconnecter</button>
-         <button type="button" onclick="closeModal(); currentView='parametres'; ui.paramsTab='cloud'; renderApp();" class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">Paramètres cloud</button>
+        `<button type="button" onclick="closeModal(); currentView='parametres'; ui.paramsTab='cloud'; renderApp();" class="mr-auto px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">Paramètres cloud</button>
          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">Fermer</button>`,
         'max-w-md'
       );
@@ -3281,11 +3181,7 @@ create policy "HMA authenticated update"
       document.body.appendChild(ta);
       ta.select();
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(CLOUD_SQL_SCHEMA).catch(() => document.execCommand('copy'));
-        } else {
-          document.execCommand('copy');
-        }
+        document.execCommand('copy');
         showToast('Script SQL copié dans le presse-papiers.', 'success');
       } catch (e) {
         showToast('Sélectionnez le texte SQL manuellement pour le copier.', 'info');
@@ -3301,10 +3197,10 @@ create policy "HMA authenticated update"
             <form id="form-cloud-cfg" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 text-sm">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <h3 class="text-sm font-bold text-slate-900">1. Connexion Supabase (travail à distance)</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Synchronisez vos données en temps réel entre PC, tablette et téléphone avec identifiant &amp; mot de passe.</p>
+                  <h3 class="text-sm font-bold text-slate-900">1. Connexion Supabase (Accès direct)</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Synchronisation automatique sans demande d'identifiant ni de mot de passe.</p>
                 </div>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${cloudUser ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : configured ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-slate-100 text-slate-600'}">${cloudUser ? 'Connecté' : configured ? 'À connecter' : 'Local'}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${configured ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600'}">${configured ? 'Cloud actif' : 'Local'}</span>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">URL du projet Supabase</label>
@@ -3325,47 +3221,35 @@ create policy "HMA authenticated update"
                 </label>
               </div>
               <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button type="button" onclick="saveCloudSettingsForm()" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Enregistrer &amp; connecter</button>
+                <button type="button" onclick="saveCloudSettingsForm()" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Enregistrer &amp; reconnecter</button>
               </div>
             </form>
 
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-              <h3 class="text-sm font-bold text-slate-900">2. Compte utilisateur &amp; synchronisation</h3>
-              ${!configured
-                ? `<p class="text-xs text-slate-500">Renseignez d'abord l'URL et la clé publique Supabase ci-dessus pour activer la connexion par email et mot de passe.</p>`
-                : cloudUser
-                  ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
-                      <div>Utilisateur connecté : <strong>${escapeHtml(cloudUser.email || '')}</strong></div>
-                      <div>Dernière synchronisation : <strong>${cloudState.lastSync ? formatDateTime(cloudState.lastSync) : 'non encore effectuée'}</strong></div>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                      <button type="button" onclick="pushToCloud(false)" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Envoyer vers le cloud</button>
-                      <button type="button" onclick="pullFromCloud(false)" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">Récupérer du cloud</button>
-                      <button type="button" onclick="cloudSignOut()" class="px-3 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">Se déconnecter</button>
-                    </div>`
-                  : `<button type="button" onclick="openCloudQuickModal()" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Ouvrir la connexion (email / mot de passe)</button>`
-              }
+              <h3 class="text-sm font-bold text-slate-900">2. Actions de synchronisation manuelle</h3>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+                <div>Mode : <strong>Synchronisation directe automatique</strong></div>
+                <div>Dernière synchronisation : <strong>${cloudState.lastSync ? formatDateTime(cloudState.lastSync) : 'non encore effectuée'}</strong></div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="pushToCloud(false)" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Envoyer vers le cloud</button>
+                <button type="button" onclick="pullFromCloud(false)" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">Récupérer du cloud</button>
+              </div>
               ${cloudState.lastError ? `<div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">${escapeHtml(cloudState.lastError)}</div>` : ''}
             </div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">Guide rapide de mise en ligne (5 minutes)</h3>
-              <ol class="mt-2 space-y-2 text-xs text-slate-600 list-decimal list-inside leading-relaxed">
-                <li>Créez un projet gratuit sur <strong>supabase.com</strong>.</li>
-                <li>Ouvrez <strong>SQL Editor</strong>, collez le script ci-dessous et cliquez sur <strong>Run</strong>.</li>
-                <li>Dans <strong>Settings &gt; API</strong>, copiez l'<strong>URL du projet</strong> et la clé <strong>anon / publishable</strong>, puis collez-les à gauche.</li>
-                <li>Dans <strong>Authentication &gt; Users</strong>, créez les comptes autorisés (caissières / responsable).</li>
-                <li>Déposez le fichier <code>hma_pharmacies_app.html</code> sur <strong>Netlify Drop</strong>, <strong>GitHub Pages</strong> ou <strong>Cloudflare Pages</strong> pour obtenir votre lien en ligne accessible partout.</li>
-              </ol>
+              <h3 class="text-sm font-bold text-slate-900">Script SQL Supabase (Accès direct sans mot de passe)</h3>
+              <p class="mt-1 text-xs text-slate-600">Collez ce script dans <strong>SQL Editor</strong> sur Supabase et cliquez sur <strong>Run</strong>.</p>
             </div>
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-700">Script SQL Supabase (table + sécurité RLS)</span>
+                <span class="text-xs font-bold text-slate-700">Script SQL</span>
                 <button type="button" onclick="copyCloudSQL()" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">Copier SQL</button>
               </div>
-              <pre class="bg-slate-900 text-slate-100 rounded-xl p-3 text-[11px] overflow-x-auto max-h-60 scrollbar-thin">${escapeHtml(CLOUD_SQL_SCHEMA)}</pre>
+              <pre class="bg-slate-900 text-slate-100 rounded-xl p-3 text-[11px] overflow-x-auto max-h-72 scrollbar-thin">${escapeHtml(CLOUD_SQL_SCHEMA)}</pre>
             </div>
           </div>
         </div>
