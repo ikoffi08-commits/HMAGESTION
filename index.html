@@ -1954,6 +1954,80 @@
     // =========================================================================
     // VIEW 5: SYNTHÈSE MENSUELLE
     // =========================================================================
+    // ANALYSE : interprétations, suggestions et comparaison
+    function statsPeriode(year, months) {
+      const all = buildAnnualRows(year);
+      const t = { total: 0, assur: 0, sorties: 0, fact: 0, cash: 0, ecart: 0, sansVers: 0, jours: 0, manquants: 0, manque: 0 };
+      months.forEach(m => ['total','assur','sorties','fact','cash','ecart','sansVers'].forEach(k => t[k] += all[m][k]));
+      state.centrale.forEach(r => {
+        const c = computeCentraleRow(r);
+        if (!c.ym || c.ym.year !== year || !months.includes(c.ym.month)) return;
+        t.jours++;
+        if (c.hasVersement && c.ecart < -num(state.params.toleranceEcart)) { t.manquants++; t.manque -= c.ecart; }
+      });
+      return t;
+    }
+
+    function carteAnalyse(t, ref, refNom) {
+      const points = [];
+      const add = (niveau, texte) => points.push({ niveau, texte });
+      if (!t.total && !t.jours) add('info', 'Aucune recette saisie sur cette période : rien à évaluer.');
+      else {
+        if (t.manquants) add('alerte', `${t.manquants} journée(s) avec un manquant en caisse (${fmtMoney(t.manque)}). Vérifiez les reçus et faites contresigner chaque versement.`);
+        if (t.sansVers) add('alerte', `${t.sansVers} journée(s) sans versement saisi. Saisissez le montant versé le jour même.`);
+        if (t.jours && !t.manquants && !t.sansVers) add('bon', 'Versements tous saisis, sans manquant : la caisse de la Centrale est bien tenue.');
+        const depenses = t.cash + t.sorties + t.fact;
+        if (depenses > 0 && t.sorties / depenses > 0.1) add('alerte', `Les sorties de caisse représentent ${Math.round(100 * t.sorties / depenses)} % des encaissements. Fixez un plafond et exigez un justificatif.`);
+        if (t.total > 0 && t.assur / t.total > 0.4) add('alerte', `Les assurances font ${Math.round(100 * t.assur / t.total)} % de la recette. Suivez de près leurs remboursements.`);
+        if (ref && ref.total > 0) {
+          const v = Math.round(100 * (t.total - ref.total) / ref.total);
+          if (v <= -10) add('alerte', `Recette en baisse de ${-v} % par rapport à ${refNom}. Vérifiez que toutes les journées sont saisies et que les produits courants ne sont pas en rupture.`);
+          else if (v >= 10) add('bon', `Recette en hausse de ${v} % par rapport à ${refNom}.`);
+          else add('info', `Recette stable par rapport à ${refNom} (${v > 0 ? '+' : ''}${v} %).`);
+        }
+      }
+      const retards = state.factures.filter(f => computeFacture(f).retard > 0).length;
+      if (retards) add('alerte', `${retards} facture(s) fournisseur en retard à ce jour. Planifiez leur règlement, les plus anciennes d'abord.`);
+      const nb = points.filter(p => p.niveau === 'alerte').length;
+      const verdict = !t.total && !t.jours ? 'Pas encore de données' : nb === 0 ? 'Bon travail' : nb === 1 ? 'Travail correct, un point à améliorer' : 'Des points à corriger';
+      const style = { bon: 'bg-emerald-50 text-emerald-900', alerte: 'bg-amber-50 text-amber-900', info: 'bg-slate-100 text-slate-700' };
+      return `<div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
+        <h3 class="text-sm font-bold text-slate-900">Interprétation et suggestions : ${verdict}</h3>
+        ${points.map(p => `<p class="p-3 rounded-xl text-xs ${style[p.niveau]}">${escapeHtml(p.texte)}</p>`).join('')}
+      </div>`;
+    }
+
+    function analyseMois() {
+      const y = ui.selectedYear, m = ui.selectedMonth;
+      const prec = m ? `${y}-${m - 1}` : `${y - 1}-11`;
+      const [ry, rm] = (ui.compare || prec).split('-').map(Number);
+      const t = statsPeriode(y, [m]), r = statsPeriode(ry, [rm]);
+      const nom = `${MOIS[rm]} ${ry}`;
+      const options = [];
+      for (let a = y; a >= Math.min(y, num(state.params.premiereAnnee)); a--)
+        for (let i = 11; i >= 0; i--) options.push(`<option value="${a}-${i}" ${a === ry && i === rm ? 'selected' : ''}>${MOIS[i]} ${a}</option>`);
+      const lignes = [['Recette totale','total'],['Assurances','assur'],['Sorties','sorties'],['Factures payées en caisse','fact'],['Écart de caisse','ecart'],['Journées Centrale saisies','jours']]
+        .map(([label, k]) => {
+          const f = k === 'jours' ? String : fmtMoney, d = t[k] - r[k];
+          return `<tr><td class="px-3 py-2">${label}</td><td class="px-3 py-2 text-right">${f(t[k])}</td><td class="px-3 py-2 text-right">${f(r[k])}</td><td class="px-3 py-2 text-right font-semibold">${d > 0 ? '+' : ''}${f(d)}</td></tr>`;
+        }).join('');
+      return `<div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <label class="text-sm font-bold text-slate-900">Comparer ${MOIS[m]} ${y} avec
+          <select onchange="ui.compare=this.value; renderApp()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white">${options.join('')}</select></label>
+        <div class="overflow-x-auto"><table class="w-full text-xs text-left whitespace-nowrap tabular-nums">
+          <thead class="text-slate-500 border-b border-slate-200"><tr><th class="px-3 py-2"></th><th class="px-3 py-2 text-right">${MOIS[m]} ${y}</th><th class="px-3 py-2 text-right">${nom}</th><th class="px-3 py-2 text-right">Différence</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">${lignes}</tbody></table></div>
+      </div>` + carteAnalyse(t, r, nom);
+    }
+
+    function analyseAnnee() {
+      const y = ui.selectedYear, now = new Date();
+      // Année en cours : on compare les mêmes mois de l'année précédente
+      const n = y === now.getFullYear() ? now.getMonth() + 1 : 12;
+      const months = [...Array(n).keys()];
+      return carteAnalyse(statsPeriode(y, months), statsPeriode(y - 1, months), n < 12 ? `la même période de ${y - 1}` : String(y - 1));
+    }
+
     function renderSyntheseView() {
       const mIdx = ui.selectedMonth;
       const year = ui.selectedYear;
@@ -2035,6 +2109,8 @@
               <input type="number" value="${year}" min="${state.params.premiereAnnee}" max="2100" onchange="ui.selectedYear=Number(this.value)||2026; renderApp()" class="w-24 px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-medium tabular-nums" />
             </div>
           </div>
+
+          ${analyseMois()}
 
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase text-slate-700">1. Performance financière par unité</div>
@@ -2224,6 +2300,8 @@
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
             <div class="relative h-64"><canvas id="chart-bilan-annuel"></canvas></div>
           </div>
+
+          ${analyseAnnee()}
 
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="overflow-x-auto scrollbar-thin">
@@ -2900,7 +2978,8 @@
     function renderParametresView() {
       const snaps = getSnapshots();
       const tabs = `
-        <div class="inline-flex rounded-xl bg-slate-200/70 p-1 gap-1">
+        <div class="inline-flex flex-wrap rounded-xl bg-slate-200/70 p-1 gap-1">
+          <button type="button" onclick="openPasswordModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white">Changer le mot de passe</button>
           <button type="button" onclick="ui.paramsTab='general'; renderApp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.paramsTab==='general'?'bg-white text-slate-900 shadow-sm':'text-slate-600'}">Paramètres généraux</button>
           <button type="button" onclick="ui.paramsTab='referentials'; renderApp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.paramsTab==='referentials'?'bg-white text-slate-900 shadow-sm':'text-slate-600'}">Listes &amp; Fournisseurs</button>
           <button type="button" onclick="ui.paramsTab='backup'; renderApp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.paramsTab==='backup'?'bg-white text-slate-900 shadow-sm':'text-slate-600'}">Sauvegardes &amp; Exports</button>
