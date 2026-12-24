@@ -171,7 +171,6 @@
         <i data-lucide="save" class="w-3.5 h-3.5"></i>
         Sauvegarder maintenant
       </button>
-      <button type="button" onclick="openPasswordModal()" class="w-full px-3 py-1.5 rounded-lg hover:bg-slate-800 text-slate-300 text-xs font-medium">Changer le mot de passe</button>
       <button type="button" onclick="logout()" class="w-full px-3 py-1.5 rounded-lg hover:bg-slate-800 text-slate-300 text-xs font-medium">Se déconnecter</button>
     </div>
   </aside>
@@ -2011,7 +2010,13 @@
           const f = k === 'jours' ? String : fmtMoney, d = t[k] - r[k];
           return `<tr><td class="px-3 py-2">${label}</td><td class="px-3 py-2 text-right">${f(t[k])}</td><td class="px-3 py-2 text-right">${f(r[k])}</td><td class="px-3 py-2 text-right font-semibold">${d > 0 ? '+' : ''}${f(d)}</td></tr>`;
         }).join('');
-      return `<div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+      let active = false;
+      try { active = localStorage.getItem('hma_comparaison') === '1'; } catch (e) {}
+      if (ui.compareOn !== undefined) active = ui.compareOn;
+      const bouton = `<label class="flex items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox" ${active ? 'checked' : ''} onchange="ui.compareOn=this.checked; try { localStorage.setItem('hma_comparaison', this.checked ? '1' : '0'); } catch (e) {} renderApp()" /> Activer la comparaison avec un autre mois</label>`;
+      if (!active) return bouton + carteAnalyse(t, null, '');
+
+      return bouton + `<div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
         <label class="text-sm font-bold text-slate-900">Comparer ${MOIS[m]} ${y} avec
           <select onchange="ui.compare=this.value; renderApp()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white">${options.join('')}</select></label>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left whitespace-nowrap tabular-nums">
