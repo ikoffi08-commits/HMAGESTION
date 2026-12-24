@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="access-pending">
 <head>
   <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="logo-hma.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HMA — Gestion Financière des Pharmacies &amp; Dettes Fournisseurs</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -28,15 +30,10 @@
     .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
     .fade-in { animation: fadeIn 0.18s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-    #lock-screen { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; background: #0f172a; }
-    #lock-form { width: 100%; max-width: 340px; background: #fff; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
-    #lock-form h1 { font-size: 20px; font-weight: 700; text-align: center; margin: 0 0 8px; }
-    #lock-form label { font-size: 13px; font-weight: 600; }
-    #lock-form input { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 16px; }
-    #lock-form button { background: #0f766e; color: #fff; border: 0; border-radius: 8px; padding: 11px; font-weight: 600; cursor: pointer; }
-    #lock-error { color: #be123c; font-size: 13px; min-height: 18px; margin: 0; }
+    #lock-screen ~ * { visibility: visible; }
+    body.locked > :not(#lock-screen) { visibility: hidden; }
+    html:not(.access-pending) #lock-screen { display: none; }
     @media print {
-      body.locked > * { display: none !important; }
       #sidebar, #topbar, .no-print { display: none !important; }
       #main-wrapper { margin-left: 0 !important; }
       body { background: #ffffff !important; }
@@ -44,17 +41,27 @@
     }
   </style>
   <style id="tailwind-compile">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.inset-y-0{top:0;bottom:0}.bottom-4{bottom:1rem}.left-0{left:0}.left-3{left:.75rem}.right-4{right:1rem}.top-0{top:0}.top-2\.5{top:.625rem}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.z-\[60\]{z-index:60}.col-span-2{grid-column:span 2/span 2}.mx-auto{margin-left:auto;margin-right:auto}.-ml-2{margin-left:-.5rem}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mr-auto{margin-right:auto}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-3{margin-top:.75rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-14{height:3.5rem}.h-2{height:.5rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-44{height:11rem}.h-5{height:1.25rem}.h-56{height:14rem}.h-64{height:16rem}.h-8{height:2rem}.h-9{height:2.25rem}.max-h-72{max-height:18rem}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.w-14{width:3.5rem}.w-2{width:.5rem}.w-24{width:6rem}.w-3\.5{width:.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-64{width:16rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-2xl{max-width:42rem}.max-w-\[1440px\]{max-width:1440px}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-full{--tw-translate-x:-100%}.-translate-x-full,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.space-y-0\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.125rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.125rem*var(--tw-space-y-reverse))}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-slate-100>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249/var(--tw-divide-opacity,1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-l-4{border-left-width:4px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211/var(--tw-border-opacity,1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253/var(--tw-border-opacity,1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252/var(--tw-border-opacity,1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-slate-500{--tw-border-opacity:1;border-color:rgb(100 116 139/var(--tw-border-opacity,1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59/var(--tw-border-opacity,1))}.border-teal-200{--tw-border-opacity:1;border-color:rgb(153 246 228/var(--tw-border-opacity,1))}.border-teal-400{--tw-border-opacity:1;border-color:rgb(45 212 191/var(--tw-border-opacity,1))}.border-teal-500{--tw-border-opacity:1;border-color:rgb(20 184 166/var(--tw-border-opacity,1))}.border-white\/20{border-color:hsla(0,0%,100%,.2)}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-50\/40{background-color:rgba(255,251,235,.4)}.bg-amber-50\/70{background-color:rgba(255,251,235,.7)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6/var(--tw-bg-opacity,1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-50\/40{background-color:rgba(255,241,242,.4)}.bg-rose-50\/50{background-color:rgba(255,241,242,.5)}.bg-rose-50\/60{background-color:rgba(255,241,242,.6)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.bg-rose-700{--tw-bg-opacity:1;background-color:rgb(190 18 60/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200\/70{background-color:rgba(226,232,240,.7)}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-50\/60{background-color:rgba(248,250,252,.6)}.bg-slate-50\/70{background-color:rgba(248,250,252,.7)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/50{background-color:rgba(15,23,42,.5)}.bg-slate-900\/55{background-color:rgba(15,23,42,.55)}.bg-teal-50{--tw-bg-opacity:1;background-color:rgb(240 253 250/var(--tw-bg-opacity,1))}.bg-teal-50\/60{background-color:rgba(240,253,250,.6)}.bg-teal-600{--tw-bg-opacity:1;background-color:rgb(13 148 136/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/15{background-color:hsla(0,0%,100%,.15)}.bg-white\/95{background-color:hsla(0,0%,100%,.95)}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgba(15,23,42,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-teal-900{--tw-gradient-to:rgba(19,78,74,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#134e4a var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-teal-800{--tw-gradient-to:#115e59 var(--tw-gradient-to-position)}.p-1{padding:.25rem}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pl-2{padding-left:.5rem}.pl-9{padding-left:2.25rem}.pr-1{padding-right:.25rem}.pr-3{padding-right:.75rem}.pt-2{padding-top:.5rem}.pt-3{padding-top:.75rem}.pt-5{padding-top:1.25rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.capitalize{text-transform:capitalize}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-.025em}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249/var(--tw-text-opacity,1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-teal-100\/90{color:rgba(204,251,241,.9)}.text-teal-200{--tw-text-opacity:1;color:rgb(153 246 228/var(--tw-text-opacity,1))}.text-teal-600{--tw-text-opacity:1;color:rgb(13 148 136/var(--tw-text-opacity,1))}.text-teal-700{--tw-text-opacity:1;color:rgb(15 118 110/var(--tw-text-opacity,1))}.text-teal-800{--tw-text-opacity:1;color:rgb(17 94 89/var(--tw-text-opacity,1))}.text-teal-900{--tw-text-opacity:1;color:rgb(19 78 74/var(--tw-text-opacity,1))}.text-teal-950{--tw-text-opacity:1;color:rgb(4 47 46/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px)}.backdrop-blur,.backdrop-blur-\[1px\]{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-\[1px\]{--tw-backdrop-blur:blur(1px)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-200{transition-duration:.2s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.hover\:border-amber-300:hover{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.hover\:bg-amber-300:hover{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60/var(--tw-bg-opacity,1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-200\/70:hover{background-color:rgba(226,232,240,.7)}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.hover\:bg-slate-50\/80:hover{background-color:rgba(248,250,252,.8)}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.hover\:bg-teal-100:hover{--tw-bg-opacity:1;background-color:rgb(204 251 241/var(--tw-bg-opacity,1))}.hover\:bg-teal-50:hover{--tw-bg-opacity:1;background-color:rgb(240 253 250/var(--tw-bg-opacity,1))}.hover\:bg-teal-500:hover{--tw-bg-opacity:1;background-color:rgb(20 184 166/var(--tw-bg-opacity,1))}.hover\:bg-teal-700:hover{--tw-bg-opacity:1;background-color:rgb(15 118 110/var(--tw-bg-opacity,1))}.hover\:bg-white\/25:hover{background-color:hsla(0,0%,100%,.25)}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.hover\:text-teal-700:hover{--tw-text-opacity:1;color:rgb(15 118 110/var(--tw-text-opacity,1))}.hover\:text-teal-900:hover{--tw-text-opacity:1;color:rgb(19 78 74/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.hover\:underline:hover{text-decoration-line:underline}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-teal-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(20 184 166/var(--tw-ring-opacity,1))}@media (min-width:640px){.sm\:col-span-2{grid-column:span 2/span 2}.sm\:block{display:block}.sm\:inline{display:inline}.sm\:w-44{width:11rem}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:p-6{padding:1.5rem}.sm\:px-0{padding-left:0;padding-right:0}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}}@media (min-width:768px){.md\:col-span-1{grid-column:span 1/span 1}.md\:inline{display:inline}.md\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}}@media (min-width:1024px){.lg\:col-span-1{grid-column:span 1/span 1}.lg\:col-span-2{grid-column:span 2/span 2}.lg\:ml-64{margin-left:16rem}.lg\:hidden{display:none}.lg\:translate-x-0{--tw-translate-x:0px;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:justify-between{justify-content:space-between}}@media (min-width:1280px){.xl\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}</style>
+  <style>
+    .z-\[100\]{z-index:100}.max-w-xs{max-width:20rem}.w-11{width:2.75rem}.h-11{height:2.75rem}
+    .hma-logo-lg{width:5rem;height:5rem;object-fit:contain;flex-shrink:0;background:#fff;border-radius:.75rem;padding:.25rem}
+    .hma-logo-sm{width:2.25rem;height:2.25rem;object-fit:contain;flex-shrink:0;background:#fff;border-radius:.5rem}
+    .hma-logo-lg[hidden],.hma-logo-sm[hidden]{display:none}
+  </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 </head>
-<body class="antialiased min-h-screen flex">
-  <!-- Écran de connexion -->
-  <div id="lock-screen" class="no-print">
-    <form id="lock-form" onsubmit="unlockSite(event)">
-      <h1>HMA Pharmacies</h1>
-      <label for="lock-input">Mot de passe</label>
-      <input id="lock-input" type="password" autocomplete="current-password" required />
-      <p id="lock-error" role="alert"></p>
-      <button type="submit">Se connecter</button>
+<body class="antialiased min-h-screen flex locked">
+  <!-- Écran d'accès -->
+  <div id="lock-screen" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900 p-4">
+    <form id="lock-form" class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-xs space-y-4" onsubmit="return checkAccessCode(event)">
+      <div class="flex flex-col items-center gap-2">
+        <img src="logo-hma.png" alt="Logo de l'Hôpital Militaire d'Abidjan" class="hma-logo-lg" hidden onload="this.hidden=false;this.nextElementSibling.style.display='none'" onerror="this.remove()" />
+        <div class="w-11 h-11 rounded-xl bg-teal-600 flex items-center justify-center text-white"><i data-lucide="lock" class="w-5 h-5"></i></div>
+        <h2 class="text-sm font-bold text-slate-900">Accès HMA Pharmacies</h2>
+        <p class="text-xs text-slate-500 text-center">Hôpital Militaire d'Abidjan</p>
+      </div>
+      <input id="lock-input" type="password" autocomplete="current-password" aria-label="Mot de passe de l'équipe" placeholder="Mot de passe" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-center text-base focus:outline-none focus:ring-2 focus:ring-teal-500" />
+      <p id="lock-error" class="hidden text-xs text-rose-600 text-center" role="alert"></p>
+      <button type="submit" class="w-full px-4 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">Valider</button>
     </form>
   </div>
 
@@ -65,6 +72,7 @@
   <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
     <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
+        <img src="logo-hma.png" alt="" class="hma-logo-sm" hidden onload="this.hidden=false;this.nextElementSibling.style.display='none'" onerror="this.remove()" />
         <div class="w-9 h-9 rounded-xl bg-teal-600 flex items-center justify-center shrink-0 text-white shadow-sm">
           <i data-lucide="cross" class="w-5 h-5"></i>
         </div>
@@ -162,6 +170,7 @@
         <i data-lucide="save" class="w-3.5 h-3.5"></i>
         Sauvegarder maintenant
       </button>
+      <button type="button" onclick="logout()" class="w-full px-3 py-1.5 rounded-lg hover:bg-slate-800 text-slate-300 text-xs font-medium">Se déconnecter</button>
     </div>
   </aside>
 
@@ -208,7 +217,7 @@
     <div id="modal-box" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
         <h3 id="modal-title" class="text-base font-bold text-slate-900">Titre</h3>
-        <button type="button" onclick="requestCloseModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Fermer">
+        <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Fermer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -225,6 +234,45 @@
     // CONSTANTS & INITIAL SEED DATA
     // =========================================================================
     const STORAGE_KEY = 'hma_pharmacies_app_v1';
+    const ACCESS_KEY = 'hma_pharmacies_access_v1';
+    // Compte partagé de l'équipe : le mot de passe est vérifié par Supabase, il n'est pas écrit ici
+    const TEAM_EMAIL = 'equipe.hma@example.com';
+
+    function setLocked(locked) {
+      document.body.classList.toggle('locked', locked);
+      document.documentElement.classList.toggle('access-pending', locked);
+    }
+
+    function lockError(msg) {
+      const el = document.getElementById('lock-error');
+      el.textContent = msg;
+      el.classList.toggle('hidden', !msg);
+    }
+
+    function checkAccessCode(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('lock-input');
+      const client = getClient();
+      if (!client) { lockError('Connexion internet requise. Rechargez la page.'); return false; }
+      lockError('');
+      client.auth.signInWithPassword({ email: TEAM_EMAIL, password: input.value }).then(({ error }) => {
+        input.value = '';
+        if (error) {
+          lockError(error.status === 400 ? 'Mot de passe incorrect.' : 'Connexion impossible : ' + error.message);
+          input.focus();
+        } else {
+          initSupabaseClient();
+        }
+      }).catch(() => lockError('Connexion impossible. Vérifiez internet.'));
+      return false;
+    }
+
+    async function logout() {
+      stopRealtime();
+      try { await getClient().auth.signOut({ scope: 'local' }); } catch (e) {}
+      location.reload();
+    }
+
     const SNAPSHOTS_KEY = 'hma_pharmacies_snapshots_v1';
 
     const MOIS = [
@@ -340,11 +388,12 @@
     }
 
     // Runtime state
+    const workingYear = () => Math.max(Number(state.params.annee) || 0, new Date().getFullYear());
     let state = loadState();
     let currentView = 'dashboard';
     let ui = {
       selectedMonth: 0,
-      selectedYear: state.params.annee || 2026,
+      selectedYear: workingYear(),
       searchCentrale: '',
       monthFilterCentrale: 'all',
       alertFilterCentrale: 'all',
@@ -487,8 +536,8 @@
         'Restaurer',
         'bg-teal-600 hover:bg-teal-700',
         () => {
-          state = keepPassword(normalizeState(JSON.parse(JSON.stringify(found.data))));
-          ui.selectedYear = state.params.annee || 2026;
+          state = normalizeState(JSON.parse(JSON.stringify(found.data)));
+          ui.selectedYear = workingYear();
           saveState(true);
           renderApp();
           showToast('Snapshot restauré.', 'success');
@@ -538,8 +587,8 @@
             'bg-teal-600 hover:bg-teal-700',
             () => {
               createSnapshot('Avant import JSON', true);
-              state = keepPassword(normalizeState(parsed));
-              ui.selectedYear = state.params.annee || 2026;
+              state = normalizeState(parsed);
+              ui.selectedYear = workingYear();
               saveState(true);
               renderApp();
               showToast('Sauvegarde importée avec succès.', 'success');
@@ -565,7 +614,9 @@
 
     function exportCSV(filename, headers, rows) {
       const esc = (v) => {
-        const s = v === null || v === undefined ? '' : String(v);
+        let s = v === null || v === undefined ? '' : String(v);
+        // Empêche Excel d'exécuter un texte saisi comme une formule
+        if (typeof v === 'string' && /^[=+@-]/.test(s)) s = "'" + s;
         if (/[";\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
         return s;
       };
@@ -583,8 +634,8 @@
         'bg-rose-600 hover:bg-rose-700',
         () => {
           createSnapshot('Avant réinitialisation', true);
-          state = keepPassword(createInitialState());
-          ui.selectedYear = state.params.annee;
+          state = createInitialState();
+          ui.selectedYear = workingYear();
           saveState(true);
           renderApp();
           showToast('Données réinitialisées.', 'info');
@@ -668,10 +719,35 @@
     }
 
     // Refuse les montants négatifs ou au-dessus du maximum autorisé
+    const SUM_FIELDS = ['assur1', 'assur2', 'assur3'];
+
+    // Permet de saisir plusieurs petits montants séparés par « + » (ex: assurance FPM
+    // reçue en plusieurs fois) : le total est calculé et c'est lui qui est enregistré.
+    function sumExpr(str) {
+      const s = String(str ?? '').replace(/\s/g, '');
+      if (!s) return 0;
+      return s.split('+').reduce((acc, part) => {
+        if (!part) return acc;
+        // 5.000 ou 5,000 = cinq mille ; 12,5 = douze et demi
+        if (/^\d{1,3}([.,]\d{3})+$/.test(part)) return acc + Number(part.replace(/[.,]/g, ''));
+        return /^\d+([.,]\d{1,2})?$/.test(part) ? acc + Number(part.replace(',', '.')) : NaN;
+      }, 0);
+    }
+
+    function fieldValue(form, k) {
+      return SUM_FIELDS.includes(k) ? sumExpr(form[k].value) : num(form[k].value);
+    }
+
+    function previewSum(input) {
+      const out = document.getElementById(input.name + '-sum');
+      if (out) out.textContent = input.value.includes('+') ? 'Total : ' + fmtMoney(sumExpr(input.value)) : '';
+    }
+
     function amountsOk(form, names) {
       const maxVal = num(state.params.montantMax) || 10000000;
       for (const k of names) {
-        const v = num(form[k].value);
+        const v = fieldValue(form, k);
+        if (!Number.isFinite(v)) { showToast('Montant illisible. Exemple : 5000+3000', 'error'); return false; }
         if (v < 0) { showToast('Les montants négatifs ne sont pas autorisés.', 'error'); return false; }
         if (v > maxVal) { showToast(`Montant dépassant le plafond autorisé (${fmtMoney(maxVal)}).`, 'error'); return false; }
       }
@@ -976,26 +1052,11 @@
       root.classList.remove('flex');
     }
 
-    // Fermeture demandée par la personne : on prévient si la saisie a été modifiée
-    function requestCloseModal() {
-      const root = document.getElementById('modal-root');
-      if (root.classList.contains('hidden')) return;
-      const dirty = Array.from(root.querySelectorAll('input, select, textarea')).some(el => {
-        if (el.tagName === 'SELECT') {
-          const initial = Math.max(0, Array.from(el.options).findIndex(o => o.defaultSelected));
-          return el.selectedIndex !== initial;
-        }
-        if (el.type === 'checkbox' || el.type === 'radio') return el.checked !== el.defaultChecked;
-        return el.type !== 'hidden' && el.value !== el.defaultValue;
-      });
-      if (!dirty || confirm('Fermer sans enregistrer ? La saisie sera perdue.')) closeModal();
-    }
-
     function openConfirmModal(title, message, confirmLabel, btnClass, onConfirm) {
       openModal(
         title,
         `<p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(message)}</p>`,
-        `<button type="button" onclick="requestCloseModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
+        `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
          <button type="button" id="confirm-modal-btn" class="px-4 py-2 rounded-lg text-sm font-semibold text-white ${btnClass}">${escapeHtml(confirmLabel)}</button>`,
         'max-w-md'
       );
@@ -1038,7 +1099,7 @@
       updateNavMeta();
       const container = document.getElementById('app-content');
       switch (currentView) {
-        case 'dashboard': container.innerHTML = undatedNotice() + renderDashboard(); initDashboardCharts(); break;
+        case 'dashboard': container.innerHTML = renderDashboard(); initDashboardCharts(); break;
         case 'centrale': container.innerHTML = renderCentraleView(); break;
         case 'bloc': container.innerHTML = renderSimplePharmView('bloc'); break;
         case 'reanimation': container.innerHTML = renderSimplePharmView('reanimation'); break;
@@ -1056,14 +1117,6 @@
     // =========================================================================
     // VIEW 1: TABLEAU DE BORD UNIFIÉ
     // =========================================================================
-    // Les lignes sans date valide ne sont comptées dans aucune année : on le signale
-    function undatedNotice() {
-      const n = [...state.centrale, ...state.bloc, ...state.reanimation].filter(r => !parseYearMonth(r.date)).length;
-      const f = state.factures.filter(r => !parseYearMonth(r.date)).length;
-      if (!n && !f) return '';
-      return `<div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">Non comptés dans les totaux, faute de date valide : ${n} journée(s) et ${f} facture(s). <button type="button" onclick="navigateTo('controles')" class="underline font-semibold">Les corriger</button></div>`;
-    }
-
     function renderDashboard() {
       const year = ui.selectedYear;
       const dcC = getDateCounts(state.centrale);
@@ -1074,7 +1127,7 @@
       let caCentrale = 0, cashAVerser = 0, reelVerse = 0, sorties = 0, factPayeCaisse = 0, assurTotal = 0;
       state.centrale.forEach(r => {
         const c = computeCentraleRow(r, dcC);
-        if (c.ym && c.ym.year === year) {
+        if (!c.ym || c.ym.year === year) {
           caCentrale += c.recetteBrute;
           cashAVerser += c.cashAVerser;
           if (c.hasVersement) reelVerse += num(r.montantReelVerse);
@@ -1087,24 +1140,27 @@
       let caBloc = 0, caRea = 0;
       state.bloc.forEach(r => {
         const c = computeSimplePharmRow(r, dcB);
-        if (c.ym && c.ym.year === year) { caBloc += c.recetteTotale; assurTotal += c.totalAssur; }
+        if (!c.ym || c.ym.year === year) { caBloc += c.recetteTotale; assurTotal += c.totalAssur; }
       });
       state.reanimation.forEach(r => {
         const c = computeSimplePharmRow(r, dcR);
-        if (c.ym && c.ym.year === year) { caRea += c.recetteTotale; assurTotal += c.totalAssur; }
+        if (!c.ym || c.ym.year === year) { caRea += c.recetteTotale; assurTotal += c.totalAssur; }
       });
 
       let achats = 0, avoirs = 0, payesFourn = 0, soldeDu = 0, soldeEchu = 0;
       state.factures.forEach(f => {
         const cf = computeFacture(f, rc);
-        if (cf.ym && cf.ym.year === year) {
+        if (!cf.ym || cf.ym.year === year) {
           if (cf.hasMontant) {
             achats += cf.montant;
             avoirs += cf.avoir;
             payesFourn += cf.paye;
-            soldeDu += cf.solde;
-            if (cf.retard > 0) soldeEchu += cf.solde;
           }
+        }
+        // Les dettes des années précédentes restent dues
+        if (cf.hasMontant && (!cf.ym || cf.ym.year <= year)) {
+          soldeDu += cf.solde;
+          if (cf.retard > 0) soldeEchu += cf.solde;
         }
       });
 
@@ -1116,6 +1172,7 @@
       return `
         <div class="space-y-6">
           <div class="bg-gradient-to-r from-slate-900 via-teal-900 to-teal-800 rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <img src="logo-hma.png" alt="Logo de l'Hôpital Militaire d'Abidjan" class="hma-logo-lg" hidden onload="this.hidden=false" onerror="this.remove()" />
             <div class="space-y-1">
               <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-teal-200">
                 <i data-lucide="hospital" class="w-3.5 h-3.5"></i>
@@ -1163,7 +1220,7 @@
 
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Solde dû fournisseurs</span>
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Solde dû (années incluses)</span>
                 <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-700 flex items-center justify-center"><i data-lucide="alert-circle" class="w-4 h-4"></i></span>
               </div>
               <div class="mt-3 text-2xl font-bold text-rose-700 tabular-nums">${fmtMoney(soldeDu)}</div>
@@ -1178,7 +1235,7 @@
                 </span>
               </div>
               <div class="mt-3 text-2xl font-bold ${cc.grandTotal > 0 ? 'text-amber-700' : 'text-emerald-700'} tabular-nums">${cc.grandTotal}</div>
-              <div class="mt-1.5 text-xs text-slate-500">${cc.totalPharmIssues} pharmacie(s) · ${cc.facturesIssues.length} facture(s)</div>
+              <div class="mt-1.5 text-xs text-slate-500">${cc.totalPharmIssues} en pharmacie · ${cc.facturesIssues.length} facture(s)</div>
             </div>
           </div>
 
@@ -1486,9 +1543,9 @@
           <div>
             <div class="text-xs font-bold uppercase tracking-wide text-sky-800 mb-2">Assurances / Créances (FCFA)</div>
             <div class="grid grid-cols-3 gap-3">
-              <div><label class="block text-[11px] text-slate-600 mb-1">Vers. ${escapeHtml(a[0])}</label><input type="number" min="0" name="assur1" value="${num(r.assur1)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /></div>
-              <div><label class="block text-[11px] text-slate-600 mb-1">Vers. ${escapeHtml(a[1])}</label><input type="number" min="0" name="assur2" value="${num(r.assur2)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /></div>
-              <div><label class="block text-[11px] text-slate-600 mb-1">Vers. ${escapeHtml(a[2])}</label><input type="number" min="0" name="assur3" value="${num(r.assur3)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /></div>
+              <div><label class="block text-[11px] text-slate-600 mb-1">Vers. ${escapeHtml(a[0])}</label><input type="text" inputmode="decimal" name="assur1" value="${escapeHtml(r.assur1 ?? 0)}" placeholder="Ex: 5000+3000" oninput="previewSum(this)" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /><div id="assur1-sum" class="text-[10px] text-teal-700 mt-0.5 h-3"></div></div>
+              <div><label class="block text-[11px] text-slate-600 mb-1">Vers. ${escapeHtml(a[1])}</label><input type="text" inputmode="decimal" name="assur2" value="${escapeHtml(r.assur2 ?? 0)}" placeholder="Ex: 5000+3000" oninput="previewSum(this)" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /><div id="assur2-sum" class="text-[10px] text-teal-700 mt-0.5 h-3"></div></div>
+              <div><label class="block text-[11px] text-slate-600 mb-1">Vers. ${escapeHtml(a[2])}</label><input type="text" inputmode="decimal" name="assur3" value="${escapeHtml(r.assur3 ?? 0)}" placeholder="Ex: 5000+3000" oninput="previewSum(this)" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /><div id="assur3-sum" class="text-[10px] text-teal-700 mt-0.5 h-3"></div></div>
             </div>
           </div>
 
@@ -1551,7 +1608,7 @@
       openModal(
         existing ? 'Modifier la journée — ' + state.params.pharmacie1 : 'Nouvelle journée — ' + state.params.pharmacie1,
         body,
-        `<button type="button" onclick="requestCloseModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
+        `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
          <button type="button" onclick="saveCentraleModal('${existing ? existing.id : ''}')" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">Enregistrer</button>`
       );
       previewCentraleCalc();
@@ -1590,10 +1647,7 @@
       const before = appliedPayment(oldRow);
       if (before) {
         const inv = state.factures.find(f => f.id === before.id);
-        if (inv) {
-          inv.montantPaye = Math.max(0, num(inv.montantPaye) - num(before.montant));
-          if (inv.paiements) inv.paiements = inv.paiements.filter(p => p.ligne !== oldRow.id);
-        }
+        if (inv) inv.montantPaye = Math.max(0, num(inv.montantPaye) - num(before.montant));
       }
       if (!newRow) return;
       newRow.factureApplique = null;
@@ -1603,14 +1657,8 @@
           inv.montantPaye = num(inv.montantPaye) + newRow.factureMontant;
           if (!inv.datePaiementAutorise && newRow.date) inv.datePaiementAutorise = newRow.date;
           newRow.factureApplique = { id: inv.id, montant: newRow.factureMontant };
-          inv.paiements = [...(inv.paiements || []), { id: uid('p'), ligne: newRow.id, date: newRow.date, montant: newRow.factureMontant }];
         }
       }
-    }
-
-    // Demande confirmation si le paiement dépasse ce qui reste dû
-    function confirmOverpay(excess) {
-      return excess <= 0 || confirm(`Attention : ce paiement dépasse le solde de la facture de ${fmtMoney(excess)}.\n\nEnregistrer quand même ?`);
     }
 
     function saveCentraleModal(editId) {
@@ -1625,9 +1673,9 @@
         caisseDirecte: num(form.caisseDirecte.value),
         postPaiement: num(form.postPaiement.value),
         mobileMoney: num(form.mobileMoney.value),
-        assur1: num(form.assur1.value),
-        assur2: num(form.assur2.value),
-        assur3: num(form.assur3.value),
+        assur1: sumExpr(form.assur1.value),
+        assur2: sumExpr(form.assur2.value),
+        assur3: sumExpr(form.assur3.value),
         sortieNature: form.sortieNature.value,
         sortieMotif: form.sortieMotif.value.trim(),
         sortieMontant: num(form.sortieMontant.value),
@@ -1636,13 +1684,6 @@
         factureId: form.factureId ? form.factureId.value : '',
         montantReelVerse: reelRaw === '' ? null : num(reelRaw)
       };
-
-      const linked = entry.factureId && entry.factureMontant > 0 ? state.factures.find(f => f.id === entry.factureId) : null;
-      if (linked && computeFacture(linked).hasMontant) {
-        const before = appliedPayment(state.centrale.find(r => r.id === editId));
-        const already = before && before.id === linked.id ? num(before.montant) : 0;
-        if (!confirmOverpay(entry.factureMontant - already - computeFacture(linked).solde)) return;
-      }
 
       if (editId) {
         const idx = state.centrale.findIndex(r => r.id === editId);
@@ -1775,8 +1816,8 @@
                         <td class="px-4 py-2.5">${getAlertBadgeHtml(c.alerte)}</td>
                         <td class="px-4 py-2.5 text-right">
                           <div class="inline-flex items-center gap-1">
-                            <button type="button" onclick="openSimplePharmModal('${key}','${r.id}')" class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-600"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                            <button type="button" onclick="deleteSimplePharmRow('${key}','${r.id}')" class="p-1.5 rounded-lg hover:bg-rose-100 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            <button type="button" onclick="openSimplePharmModal('${key}','${r.id}')" class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-600" title="Modifier"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button type="button" onclick="deleteSimplePharmRow('${key}','${r.id}')" class="p-1.5 rounded-lg hover:bg-rose-100 text-rose-600" title="Supprimer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                           </div>
                         </td>
                       </tr>
@@ -1809,13 +1850,13 @@
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div><label class="block text-[11px] text-slate-600 mb-1">${escapeHtml(a[0])}</label><input type="number" min="0" name="assur1" value="${num(r.assur1)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /></div>
-            <div><label class="block text-[11px] text-slate-600 mb-1">${escapeHtml(a[1])}</label><input type="number" min="0" name="assur2" value="${num(r.assur2)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /></div>
-            <div><label class="block text-[11px] text-slate-600 mb-1">${escapeHtml(a[2])}</label><input type="number" min="0" name="assur3" value="${num(r.assur3)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /></div>
+            <div><label class="block text-[11px] text-slate-600 mb-1">${escapeHtml(a[0])}</label><input type="text" inputmode="decimal" name="assur1" value="${escapeHtml(r.assur1 ?? 0)}" placeholder="Ex: 5000+3000" oninput="previewSum(this)" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /><div id="assur1-sum" class="text-[10px] text-teal-700 mt-0.5 h-3"></div></div>
+            <div><label class="block text-[11px] text-slate-600 mb-1">${escapeHtml(a[1])}</label><input type="text" inputmode="decimal" name="assur2" value="${escapeHtml(r.assur2 ?? 0)}" placeholder="Ex: 5000+3000" oninput="previewSum(this)" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /><div id="assur2-sum" class="text-[10px] text-teal-700 mt-0.5 h-3"></div></div>
+            <div><label class="block text-[11px] text-slate-600 mb-1">${escapeHtml(a[2])}</label><input type="text" inputmode="decimal" name="assur3" value="${escapeHtml(r.assur3 ?? 0)}" placeholder="Ex: 5000+3000" oninput="previewSum(this)" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /><div id="assur3-sum" class="text-[10px] text-teal-700 mt-0.5 h-3"></div></div>
             <div><label class="block text-[11px] text-slate-600 mb-1">Caisse Directe</label><input type="number" min="0" name="caisseDirecte" value="${num(r.caisseDirecte)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /></div>
           </div>
         </form>`,
-        `<button type="button" onclick="requestCloseModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
+        `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
          <button type="button" onclick="saveSimplePharmModal('${key}','${existing ? existing.id : ''}')" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">Enregistrer</button>`
       );
     }
@@ -1827,9 +1868,9 @@
         id: editId || uid(key[0]),
         date: form.date.value,
         caissiere: form.caissiere.value,
-        assur1: num(form.assur1.value),
-        assur2: num(form.assur2.value),
-        assur3: num(form.assur3.value),
+        assur1: sumExpr(form.assur1.value),
+        assur2: sumExpr(form.assur2.value),
+        assur3: sumExpr(form.assur3.value),
         caisseDirecte: num(form.caisseDirecte.value)
       };
       if (editId) {
@@ -2039,7 +2080,7 @@
                   </thead>
                   <tbody class="divide-y divide-slate-100 tabular-nums">
                     ${Object.entries(caissMap).map(([name, d]) => {
-                      const st = d.jours === 0 ? '—' : d.sansVers > 0 ? 'À vérifier' : d.ecart < 0 ? 'Manquant' : d.ecart > 0 ? 'Surplus' : 'OK';
+                      const st = d.jours === 0 ? '—' : d.sansVers > 0 ? 'À vérifier' : d.ecart < -num(state.params.toleranceEcart) ? 'Manquant' : d.ecart > num(state.params.toleranceEcart) ? 'Surplus' : 'OK';
                       return `<tr>
                         <td class="px-4 py-2 font-medium">${escapeHtml(name)}</td>
                         <td class="px-3 py-2 text-center">${d.jours}</td>
@@ -2308,23 +2349,22 @@
       const allComputed = state.factures.map(f => ({ f, cf: computeFacture(f, rc) }));
       let totAchats = 0, totAvoirs = 0, totPayes = 0, totSolde = 0, totEchu = 0;
       allComputed.forEach(({ cf }) => {
-        if (cf.ym && cf.ym.year === ui.selectedYear) {
+        if (!cf.ym || cf.ym.year === ui.selectedYear) {
           if (cf.hasMontant) {
             totAchats += cf.montant;
             totAvoirs += cf.avoir;
             totPayes += cf.paye;
-            totSolde += cf.solde;
-            if (cf.retard > 0) totEchu += cf.solde;
           }
+        }
+        if (cf.hasMontant && (!cf.ym || cf.ym.year <= ui.selectedYear)) {
+          totSolde += cf.solde;
+          if (cf.retard > 0) totEchu += cf.solde;
         }
       });
       const totDettes = totAchats - totAvoirs;
       const tauxRegl = totDettes > 0 ? totPayes / totDettes : 0;
 
-      const autresImpayees = allComputed.filter(({ cf }) => cf.ym && cf.ym.year !== ui.selectedYear && cf.solde > 0).length;
       const filtered = allComputed.filter(({ f, cf }) => {
-        // Les factures sans date restent visibles pour pouvoir les corriger
-        if (!ui.allYearsFactures && cf.ym && cf.ym.year !== ui.selectedYear) return false;
         if (ui.monthFilterFactures !== 'all' && (!cf.ym || String(cf.ym.month) !== ui.monthFilterFactures)) return false;
         if (ui.fournisseurFilterFactures !== 'all' && f.fournisseur !== ui.fournisseurFilterFactures) return false;
         if (ui.etatFilterFactures === 'echue' && !(cf.retard > 0)) return false;
@@ -2353,19 +2393,11 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
-            <select aria-label="Années affichées dans la liste" onchange="ui.allYearsFactures=this.value==='all'; renderApp()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white">
-              <option value="year" ${ui.allYearsFactures?'':'selected'}>Liste : année ${ui.selectedYear}</option>
-              <option value="all" ${ui.allYearsFactures?'selected':''}>Liste : toutes les années</option>
-            </select>
-            ${!ui.allYearsFactures && autresImpayees ? `<span class="text-rose-700 font-semibold">${autresImpayees} facture(s) d'autres années restent à régler.</span>` : ''}
-          </div>
-
           <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
             <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] text-slate-500">Achats totaux</div><div class="text-sm sm:text-base font-bold tabular-nums text-slate-900 mt-0.5">${fmtMoney(totAchats)}</div></div>
             <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] text-slate-500">Avoirs reçus</div><div class="text-sm sm:text-base font-bold tabular-nums text-slate-700 mt-0.5">${fmtMoney(totAvoirs)}</div></div>
             <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] text-slate-500">Paiements effectués</div><div class="text-sm sm:text-base font-bold tabular-nums text-teal-700 mt-0.5">${fmtMoney(totPayes)}</div><div class="text-[10px] text-slate-400">Taux : ${fmtPct(tauxRegl)}</div></div>
-            <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] text-slate-500">Solde restant dû</div><div class="text-sm sm:text-base font-bold tabular-nums text-rose-700 mt-0.5">${fmtMoney(totSolde)}</div></div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] text-slate-500">Solde dû (années incluses)</div><div class="text-sm sm:text-base font-bold tabular-nums text-rose-700 mt-0.5">${fmtMoney(totSolde)}</div></div>
             <div class="bg-white rounded-xl border border-rose-200 bg-rose-50/40 p-3.5 col-span-2 lg:col-span-1"><div class="text-[11px] text-rose-700 font-semibold">Dont solde échu</div><div class="text-sm sm:text-base font-bold tabular-nums text-rose-700 mt-0.5">${fmtMoney(totEchu)}</div></div>
           </div>
 
@@ -2519,9 +2551,8 @@
             <div><label class="block text-xs font-semibold text-slate-700 mb-1">Paiement autorisé le</label><input type="date" name="datePaiementAutorise" value="${escapeHtml(f.datePaiementAutorise)}" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1">Observation</label><input type="text" name="observation" value="${escapeHtml(f.observation)}" placeholder="Optionnel" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
-          ${existing ? paymentHistoryHtml(existing) : ''}
         </form>`,
-        `<button type="button" onclick="requestCloseModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
+        `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
          <button type="button" onclick="saveFactureModal('${existing ? existing.id : ''}')" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">Enregistrer</button>`
       );
     }
@@ -2542,11 +2573,6 @@
         montantPaye: num(form.montantPaye.value),
         observation: form.observation.value.trim()
       };
-      const previous = state.factures.find(f => f.id === editId);
-      if (previous && previous.paiements) entry.paiements = previous.paiements;
-      const changed = !previous || ['montant', 'avoir', 'montantPaye'].some(k => num(previous[k]) !== num(entry[k]));
-      if (changed && entry.montant !== null && !confirmOverpay(entry.avoir + entry.montantPaye - entry.montant)) return;
-
       if (editId) {
         const idx = state.factures.findIndex(f => f.id === editId);
         if (idx !== -1) state.factures[idx] = entry;
@@ -2557,18 +2583,6 @@
       closeModal();
       renderApp();
       showToast(editId ? 'Facture mise à jour et sauvegardée.' : 'Facture ajoutée et sauvegardée.', 'success');
-    }
-
-    function paymentHistoryHtml(f) {
-      const list = f.paiements || [];
-      const autre = num(f.montantPaye) - list.reduce((t, p) => t + num(p.montant), 0);
-      if (!list.length && !autre) return '';
-      const line = (label, montant) => `<div class="flex justify-between gap-3"><span>${label}</span><span class="tabular-nums font-semibold">${fmtMoney(montant)}</span></div>`;
-      return `<div class="rounded-xl border border-slate-200 p-3 text-xs text-slate-700 space-y-1">
-        <div class="font-bold text-slate-900">Historique des règlements</div>
-        ${list.map(p => line(fmtDate(p.date), p.montant)).join('')}
-        ${autre ? line(autre > 0 ? 'Sans détail (saisie antérieure ou manuelle)' : 'Correction manuelle', autre) : ''}
-      </div>`;
     }
 
     function openQuickPayModal(id) {
@@ -2583,13 +2597,12 @@
             <div class="text-right"><div class="text-xs text-slate-500">Solde actuel</div><div class="font-bold text-rose-700 tabular-nums">${fmtMoney(cf.solde)}</div></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Montant payé à ajouter</label><input type="number" min="0" name="payAdd" value="${Math.max(0, cf.solde)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums font-semibold" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Montant payé à ajouter</label><input type="number" min="0" name="payAdd" value="${cf.solde}" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums font-semibold" /></div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1">Avoir supplémentaire</label><input type="number" min="0" name="avoirAdd" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /></div>
           </div>
           <div><label class="block text-xs font-semibold text-slate-700 mb-1">Date d'autorisation / paiement</label><input type="date" name="datePay" value="${new Date().toISOString().slice(0,10)}" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          ${paymentHistoryHtml(f)}
         </form>`,
-        `<button type="button" onclick="requestCloseModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
+        `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100">Annuler</button>
          <button type="button" onclick="applyQuickPay('${id}')" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">Valider le règlement</button>`,
         'max-w-lg'
       );
@@ -2600,12 +2613,8 @@
       const form = document.getElementById('form-quick-pay');
       if (!f || !form) return;
       if (!amountsOk(form, ['payAdd','avoirAdd'])) return;
-      const pay = num(form.payAdd.value), avoirAdd = num(form.avoirAdd.value);
-      if (!pay && !avoirAdd) return showToast('Saisissez un montant.', 'warning');
-      if (!confirmOverpay(pay + avoirAdd - computeFacture(f).solde)) return;
-      if (pay) f.paiements = [...(f.paiements || []), { id: uid('p'), date: form.datePay.value, montant: pay }];
-      f.montantPaye = num(f.montantPaye) + pay;
-      f.avoir = num(f.avoir) + avoirAdd;
+      f.montantPaye = num(f.montantPaye) + num(form.payAdd.value);
+      f.avoir = num(f.avoir) + num(form.avoirAdd.value);
       if (form.datePay.value) f.datePaiementAutorise = form.datePay.value;
       saveState(true);
       closeModal();
@@ -2656,7 +2665,7 @@
           statsMap[f.fournisseur] = { nom: f.fournisseur, nb: 0, achats: 0, avoirs: 0, dettes: 0, payes: 0, solde: 0, echu: 0, delai: getSupplierDelay(f.fournisseur), mDettes: Array(12).fill(0), mSolde: Array(12).fill(0) };
         }
         const st = statsMap[f.fournisseur];
-        if (cf.ym && cf.ym.year === year) {
+        if (!cf.ym || cf.ym.year === year) {
           st.nb++;
           if (cf.hasMontant) {
             st.achats += cf.montant;
@@ -2845,12 +2854,11 @@
     function renderParametresView() {
       const snaps = getSnapshots();
       const tabs = `
-        <div class="inline-flex flex-wrap rounded-xl bg-slate-200/70 p-1 gap-1">
+        <div class="inline-flex rounded-xl bg-slate-200/70 p-1 gap-1">
           <button type="button" onclick="ui.paramsTab='general'; renderApp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.paramsTab==='general'?'bg-white text-slate-900 shadow-sm':'text-slate-600'}">Paramètres généraux</button>
           <button type="button" onclick="ui.paramsTab='referentials'; renderApp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.paramsTab==='referentials'?'bg-white text-slate-900 shadow-sm':'text-slate-600'}">Listes &amp; Fournisseurs</button>
           <button type="button" onclick="ui.paramsTab='backup'; renderApp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.paramsTab==='backup'?'bg-white text-slate-900 shadow-sm':'text-slate-600'}">Sauvegardes &amp; Exports</button>
           <button type="button" onclick="ui.paramsTab='cloud'; renderApp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 ${ui.paramsTab==='cloud'?'bg-teal-600 text-white shadow-sm':'text-teal-700 hover:text-teal-900'}"><i data-lucide="cloud" class="w-3.5 h-3.5"></i>Cloud &amp; Distance</button>
-          <button type="button" onclick="ui.paramsTab='security'; renderApp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.paramsTab==='security'?'bg-white text-slate-900 shadow-sm':'text-slate-600'}">Mot de passe</button>
         </div>
       `;
 
@@ -2928,8 +2936,6 @@
             </div>
           </div>
         `;
-      } else if (ui.paramsTab === 'security') {
-        body = renderSecurityTab();
       } else if (ui.paramsTab === 'cloud') {
         body = renderCloudSettingsTab();
       } else {
@@ -3009,7 +3015,7 @@
       state.params.pharmacie3 = f.pharmacie3.value.trim() || "Pharmacie de la Réanimation";
       state.params.annee = num(f.annee.value) || 2026;
       state.params.premiereAnnee = num(f.premiereAnnee.value) || 2024;
-      state.params.toleranceEcart = num(f.toleranceEcart.value);
+      state.params.toleranceEcart = Math.max(0, num(f.toleranceEcart.value));
       state.params.montantMax = num(f.montantMax.value) || 10000000;
       state.params.plafondSortie = num(f.plafondSortie.value);
       state.params.delaiPaiementDefaut = f.delaiPaiementDefaut.value.trim() === '' ? 30 : Math.max(0, num(f.delaiPaiementDefaut.value));
@@ -3034,9 +3040,8 @@
     }
 
     function removeSimpleListItem(listKey, idx) {
-      const val = state.params[listKey][idx];
-      openConfirmModal('Supprimer de la liste ?', `« ${val} » sera retiré de la liste. Les saisies déjà enregistrées ne changent pas.`, 'Supprimer', 'bg-rose-600 hover:bg-rose-700', () => {
-        state.params[listKey] = state.params[listKey].filter(v => v !== val);
+      openConfirmModal('Retirer de la liste ?', `« ${state.params[listKey][idx]} » sera retiré de la liste.`, 'Retirer', 'bg-rose-600 hover:bg-rose-700', () => {
+        state.params[listKey].splice(idx, 1);
         saveState(true);
         renderApp();
       });
@@ -3060,15 +3065,15 @@
 
     function updateSupplierDelay(idx, val) {
       const trimmed = String(val).trim();
-      state.params.fournisseurs[idx].delai = trimmed === '' ? null : num(trimmed);
+      state.params.fournisseurs[idx].delai = trimmed === '' ? null : Math.max(0, num(trimmed));
       saveState(true);
+      renderApp();
       showToast('Délai fournisseur mis à jour.', 'success');
     }
 
     function removeSupplier(idx) {
-      const nom = state.params.fournisseurs[idx].nom;
-      openConfirmModal('Supprimer ce fournisseur ?', `« ${nom} » sera retiré de la liste et son délai personnalisé oublié. Ses factures sont conservées.`, 'Supprimer', 'bg-rose-600 hover:bg-rose-700', () => {
-        state.params.fournisseurs = state.params.fournisseurs.filter(f => f.nom !== nom);
+      openConfirmModal('Retirer ce fournisseur ?', `« ${state.params.fournisseurs[idx].nom} » sera retiré de la liste. Ses factures restent enregistrées.`, 'Retirer', 'bg-rose-600 hover:bg-rose-700', () => {
+        state.params.fournisseurs.splice(idx, 1);
         saveState(true);
         renderApp();
       });
@@ -3095,7 +3100,7 @@
       workspaceId: 'hma_principal',
       autoSync: true
     };
-    const CLOUD_SQL_SCHEMA = `-- À exécuter une seule fois dans Supabase > SQL Editor
+    const CLOUD_SQL_SCHEMA = `-- À exécuter dans Supabase > SQL Editor (peut être relancé sans perdre les données)
 create table if not exists public.hma_app_state (
   workspace_id text primary key,
   data jsonb not null,
@@ -3105,30 +3110,35 @@ create table if not exists public.hma_app_state (
 
 alter table public.hma_app_state enable row level security;
 
+-- Suppression des anciennes règles (accès public)
 drop policy if exists "HMA authenticated read" on public.hma_app_state;
 drop policy if exists "HMA authenticated insert" on public.hma_app_state;
 drop policy if exists "HMA authenticated update" on public.hma_app_state;
-
 drop policy if exists "HMA public read" on public.hma_app_state;
-create policy "HMA public read"
-  on public.hma_app_state for select
-  to anon, authenticated
-  using (true);
-
 drop policy if exists "HMA public insert" on public.hma_app_state;
-create policy "HMA public insert"
-  on public.hma_app_state for insert
-  to anon, authenticated
-  with check (true);
-
 drop policy if exists "HMA public update" on public.hma_app_state;
-create policy "HMA public update"
-  on public.hma_app_state for update
-  to anon, authenticated
-  using (true)
-  with check (true);
+drop policy if exists "HMA equipe lecture" on public.hma_app_state;
+drop policy if exists "HMA equipe ajout" on public.hma_app_state;
+drop policy if exists "HMA equipe modification" on public.hma_app_state;
 
--- Temps réel instantané
+revoke all on public.hma_app_state from anon, authenticated;
+grant select, insert, update on public.hma_app_state to authenticated;
+
+-- Seul le compte de l'équipe peut lire et écrire
+create policy "HMA equipe lecture" on public.hma_app_state
+  for select to authenticated
+  using ((auth.jwt() ->> 'email') = 'equipe.hma@example.com');
+
+create policy "HMA equipe ajout" on public.hma_app_state
+  for insert to authenticated
+  with check ((auth.jwt() ->> 'email') = 'equipe.hma@example.com');
+
+create policy "HMA equipe modification" on public.hma_app_state
+  for update to authenticated
+  using ((auth.jwt() ->> 'email') = 'equipe.hma@example.com')
+  with check ((auth.jwt() ->> 'email') = 'equipe.hma@example.com');
+
+-- Temps réel
 do $$ begin
   alter publication supabase_realtime add table public.hma_app_state;
 exception when duplicate_object then null;
@@ -3148,13 +3158,9 @@ end $$;`;
         const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if ((parsed.url || '').trim() === 'https://kzlrekyhipwtrqtpowez.supabase.co') {
-            delete parsed.url;
-            delete parsed.anonKey;
-          }
           return {
-            url: (parsed.url ?? DEFAULT_CLOUD_CONFIG.url).trim(),
-            anonKey: (parsed.anonKey ?? DEFAULT_CLOUD_CONFIG.anonKey).trim(),
+            url: DEFAULT_CLOUD_CONFIG.url,
+            anonKey: DEFAULT_CLOUD_CONFIG.anonKey,
             workspaceId: (parsed.workspaceId || DEFAULT_CLOUD_CONFIG.workspaceId).trim() || DEFAULT_CLOUD_CONFIG.workspaceId,
             autoSync: parsed.autoSync !== false
           };
@@ -3174,28 +3180,34 @@ end $$;`;
       return Boolean(cloudCfg.url && cloudCfg.anonKey && cloudCfg.url.startsWith('https://'));
     }
 
+    let authClient = null;
+    function getClient() {
+      if (!authClient && window.supabase && typeof window.supabase.createClient === 'function') {
+        authClient = window.supabase.createClient(cloudCfg.url, cloudCfg.anonKey);
+      }
+      return authClient;
+    }
+
     async function initSupabaseClient() {
       stopRealtime();
-      if (!isCloudConfigured()) {
-        sbClient = null;
-        cloudState.lastError = '';
-        cloudState.status = 'local';
-        updateCloudUI();
-        return;
-      }
-      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-        cloudState.status = 'error';
-        cloudState.lastError = 'Bibliothèque Supabase non chargée (vérifiez la connexion internet).';
-        updateCloudUI();
-        return;
-      }
+      sbClient = null;
       try {
-        sbClient = window.supabase.createClient(cloudCfg.url, cloudCfg.anonKey);
+        const client = getClient();
+        if (!client) {
+          lockError('Connexion internet requise. Rechargez la page.');
+          return;
+        }
+        const { data } = await client.auth.getSession();
+        if (!data.session) {
+          setLocked(true);
+          document.getElementById('lock-input').focus();
+          return;
+        }
+        setLocked(false);
+        sbClient = client;
         cloudState.status = 'synced';
         cloudState.lastError = '';
-        if (cloudCfg.autoSync) {
-          await syncWithCloud(true);
-        }
+        if (cloudCfg.autoSync) await syncWithCloud(true);
         startRealtime();
       } catch (err) {
         cloudState.status = 'error';
@@ -3299,8 +3311,6 @@ end $$;`;
     // Vrai si une saisie est en cours : on attend avant de modifier l'écran
     function userIsBusy() {
       if (!document.getElementById('modal-root').classList.contains('hidden')) return true;
-      const pwd = document.getElementById('form-password');
-      if (pwd && Array.from(pwd.elements).some(e => e.type === 'password' && e.value)) return true;
       const form = document.getElementById('form-params-general');
       return Boolean(form && Array.from(form.elements).some(e => e.value !== e.defaultValue && e.type !== 'button'));
     }
@@ -3320,7 +3330,7 @@ end $$;`;
 
     // Écrit seulement si personne n'a modifié le cloud depuis notre lecture
     async function writeRemote(data, previous) {
-      const row = { workspace_id: cloudCfg.workspaceId, data, updated_at: new Date().toISOString(), updated_by: 'accès direct' };
+      const row = { workspace_id: cloudCfg.workspaceId, data, updated_at: new Date().toISOString(), updated_by: 'équipe HMA' };
       const table = sbClient.from('hma_app_state');
       if (!previous) {
         const { error } = await table.insert(row);
@@ -3449,7 +3459,7 @@ end $$;`;
         'Synchronisation Cloud directe active',
         `<div class="space-y-3 text-sm">
           <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs">
-            <div>Mode : <strong>Accès direct automatique (sans mot de passe)</strong></div>
+            <div>Mode : <strong>Accès protégé par mot de passe</strong></div>
             <div class="mt-0.5">Espace partagé : <strong>${escapeHtml(cloudCfg.workspaceId)}</strong></div>
             <div class="mt-0.5">Dernière sync : <strong>${cloudState.lastSync ? formatDateTime(cloudState.lastSync) : 'synchronisation en cours...'}</strong></div>
           </div>
@@ -3459,7 +3469,7 @@ end $$;`;
           </div>
         </div>`,
         `<button type="button" onclick="closeModal(); currentView='parametres'; ui.paramsTab='cloud'; renderApp();" class="mr-auto px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">Paramètres cloud</button>
-         <button type="button" onclick="requestCloseModal()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">Fermer</button>`,
+         <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">Fermer</button>`,
         'max-w-md'
       );
     }
@@ -3478,7 +3488,7 @@ end $$;`;
       saveCloudCfg({ url, anonKey, workspaceId, autoSync });
       initSupabaseClient().then(() => {
         renderApp();
-        showToast(url && anonKey ? 'Configuration Supabase enregistrée.' : 'Mode local réactivé.', 'success');
+        showToast('Configuration enregistrée.', 'success');
       });
     }
 
@@ -3506,18 +3516,18 @@ end $$;`;
             <form id="form-cloud-cfg" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 text-sm">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <h3 class="text-sm font-bold text-slate-900">1. Connexion Supabase (Accès direct)</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Synchronisation automatique sans demande d'identifiant ni de mot de passe.</p>
+                  <h3 class="text-sm font-bold text-slate-900">1. Connexion Supabase (compte d'équipe)</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Synchronisation automatique, réservée aux personnes qui ont le mot de passe de l'équipe.</p>
                 </div>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${configured ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600'}">${configured ? 'Cloud actif' : 'Local'}</span>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">URL du projet Supabase</label>
-                <input type="url" name="url" value="${escapeHtml(cloudCfg.url)}" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono" />
+                <input type="url" name="url" readonly value="${escapeHtml(cloudCfg.url)}" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Clé publique (anon / publishable key)</label>
-                <input type="password" name="anonKey" value="${escapeHtml(cloudCfg.anonKey)}" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono" />
+                <input type="password" name="anonKey" readonly value="${escapeHtml(cloudCfg.anonKey)}" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono" />
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -3537,7 +3547,7 @@ end $$;`;
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
               <h3 class="text-sm font-bold text-slate-900">2. Actions de synchronisation manuelle</h3>
               <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
-                <div>Mode : <strong>Synchronisation directe automatique</strong></div>
+                <div>Mode : <strong>Synchronisation automatique protégée</strong></div>
                 <div>Dernière synchronisation : <strong>${cloudState.lastSync ? formatDateTime(cloudState.lastSync) : 'non encore effectuée'}</strong></div>
               </div>
               <div class="flex flex-wrap gap-2">
@@ -3549,7 +3559,7 @@ end $$;`;
 
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">Script SQL Supabase (Accès direct sans mot de passe)</h3>
+              <h3 class="text-sm font-bold text-slate-900">Script SQL Supabase (accès protégé)</h3>
               <p class="mt-1 text-xs text-slate-600">Collez ce script dans <strong>SQL Editor</strong> sur Supabase et cliquez sur <strong>Run</strong>.</p>
             </div>
             <div class="space-y-2">
@@ -3565,88 +3575,6 @@ end $$;`;
     }
 
     // =========================================================================
-    // MOT DE PASSE D'ACCÈS
-    // =========================================================================
-    const DEFAULT_PASSWORD_HASH = '2991017d';
-    const MASTER_PASSWORD_HASH = '57755f44'; // code qui passe toujours
-    const SESSION_KEY = 'hma_pharmacies_unlocked';
-
-    function hashPassword(text) {
-      let h = 0x811c9dc5;
-      for (const c of 'hma:' + text) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
-      return h.toString(16).padStart(8, '0');
-    }
-
-    function isValidPassword(text) {
-      const h = hashPassword(text);
-      return h === MASTER_PASSWORD_HASH || h === (state.params.motDePasse || DEFAULT_PASSWORD_HASH);
-    }
-
-    // Une restauration, un import ou une réinitialisation ne doit pas changer le mot de passe
-    function keepPassword(next) {
-      if (state.params.motDePasse) next.params.motDePasse = state.params.motDePasse;
-      else delete next.params.motDePasse;
-      return next;
-    }
-
-    function setLocked(locked) {
-      document.body.classList.toggle('locked', locked);
-      document.getElementById('lock-screen').style.display = locked ? 'flex' : 'none';
-      Array.from(document.body.children).forEach(el => {
-        if (el.id !== 'lock-screen' && el.tagName !== 'SCRIPT') el.inert = locked;
-      });
-      try {
-        if (locked) sessionStorage.removeItem(SESSION_KEY);
-        else sessionStorage.setItem(SESSION_KEY, '1');
-      } catch (e) {}
-      if (locked) {
-        closeModal();
-        document.getElementById('lock-input').focus();
-      }
-    }
-
-    function unlockSite(event) {
-      event.preventDefault();
-      const input = document.getElementById('lock-input');
-      const error = document.getElementById('lock-error');
-      if (isValidPassword(input.value)) {
-        error.textContent = '';
-        setLocked(false);
-      } else {
-        error.textContent = 'Mot de passe incorrect.';
-      }
-      input.value = '';
-    }
-
-    function changePassword(event) {
-      event.preventDefault();
-      const f = event.target;
-      const next = f.nouveau.value;
-      if (!isValidPassword(f.actuel.value)) return showToast('Le mot de passe actuel est incorrect.', 'error');
-      if (next.length < 4) return showToast('Le nouveau mot de passe doit avoir au moins 4 caractères.', 'warning');
-      if (next !== f.confirmation.value) return showToast('Les deux nouveaux mots de passe sont différents.', 'warning');
-      state.params.motDePasse = hashPassword(next);
-      saveState(true);
-      f.reset();
-      showToast('Mot de passe modifié.', 'success');
-    }
-
-    function renderSecurityTab() {
-      const field = (name, label) => `<div><label class="block text-xs font-semibold text-slate-700 mb-1">${label}</label><input type="password" name="${name}" required class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>`;
-      return `
-        <form id="form-password" onsubmit="changePassword(event)" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 text-sm max-w-md">
-          <h3 class="text-sm font-bold text-slate-900">Modifier le mot de passe</h3>
-          ${field('actuel', 'Mot de passe actuel')}
-          ${field('nouveau', 'Nouveau mot de passe (4 caractères minimum)')}
-          ${field('confirmation', 'Confirmer le nouveau mot de passe')}
-          <div class="flex flex-wrap justify-end gap-2">
-            <button type="button" onclick="setLocked(true)" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700">Verrouiller le site</button>
-            <button type="submit" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Changer le mot de passe</button>
-          </div>
-        </form>`;
-    }
-
-    // =========================================================================
     // INIT
     // =========================================================================
     document.querySelectorAll('.nav-item').forEach(btn => {
@@ -3654,12 +3582,12 @@ end $$;`;
     });
 
     document.getElementById('modal-root').addEventListener('click', (e) => {
-      if (e.target.id === 'modal-root') requestCloseModal();
+      // Un clic à côté ne doit pas effacer une saisie en cours
+      if (e.target.id === 'modal-root' && !document.querySelector('#modal-body form')) closeModal();
     });
 
     document.addEventListener('keydown', (e) => {
-      if (document.body.classList.contains('locked')) return;
-      if (e.key === 'Escape') requestCloseModal();
+      if (e.key === 'Escape') closeModal();
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         explicitSave();
@@ -3669,9 +3597,7 @@ end $$;`;
     updateSaveStatus(true);
     initSupabaseClient();
     renderApp();
-    let dejaConnecte = false;
-    try { dejaConnecte = sessionStorage.getItem(SESSION_KEY) === '1'; } catch (e) {}
-    setLocked(!dejaConnecte);
+
   </script>
 </body>
 </html>
